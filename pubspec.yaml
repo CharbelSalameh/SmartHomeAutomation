@@ -1,0 +1,72 @@
+name: smarthomeautomation
+description: A professional smart home automation app with Firebase integration
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Firebase
+  firebase_core: ^4.2.1
+  firebase_auth: ^6.1.2
+  cloud_firestore: ^6.1.0
+  firebase_storage: ^13.0.4
+  
+  # Authentication
+  google_sign_in: ^6.2.1
+  
+  # State Management
+  provider: ^6.1.0
+  
+  # Storage
+  shared_preferences: ^2.2.0
+  
+  # Media
+  image_picker: ^1.0.4
+  
+  # Networking
+  url_launcher: ^6.2.5
+  connectivity_plus: ^5.0.2
+  
+  # Internationalization
+
+  flutter_localizations:
+    sdk: flutter
+  intl: 0.20.2
+  # Crypto
+  crypto: ^3.0.0
+  
+  # UI Enhancements
+  flutter_svg: ^2.0.7
+  carousel_slider: ^5.1.1
+  shimmer: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.3.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf        
+        - asset: assets/fonts/Inter-SemiBold.ttf       
+        - asset: assets/fonts/Inter-Bold.ttf

@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "636370105448",
+    "project_id": "smarthomeautomation-34ee2",
+    "storage_bucket": "smarthomeautomation-34ee2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:636370105448:android:446597100692803f47b7dd",
+        "android_client_info": {
+          "package_name": "com.example.smarthomeautomation"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "636370105448-i6861rrot809vuflu5a40uhjnq7gkm1m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.smarthomeautomation",
+            "certificate_hash": "c6e35d02cf776bbf837625404f9b25c3111c81ff"
+          }
+        },
+        {
+          "client_id": "636370105448-q77h02ehh8p6sclgkki1am81kbq8liv2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCr0Nf5JpEuw1RzM6XkQssi4pkQOyzHT-k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "636370105448-q77h02ehh8p6sclgkki1am81kbq8liv2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "636370105448-fq7gh733oe4h8o1uik46des4tpp74l5r.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.smarthomeautomation"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

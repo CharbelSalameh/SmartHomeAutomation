@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Google Sign-In Web Client ID -->
+  <meta name="google-signin-client_id" content="636370105448-q77h02ehh8p6sclgkki1am81kbq8liv2.apps.googleusercontent.com">
+
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- Firebase Core -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"></script>
+
+  <!-- 🔥 Firebase Config MUST BE HERE -->
+  <script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyC5Snz5Cqvcdr6XSdHIeyuGs6oDHbCOWYo",
+  authDomain: "smarthomeautomation-34ee2.firebaseapp.com",
+  projectId: "smarthomeautomation-34ee2",
+  storageBucket: "smarthomeautomation-34ee2.firebasestorage.app",
+  messagingSenderId: "636370105448",
+  appId: "1:636370105448:web:831c04916a30f63447b7dd",
+  measurementId: "G-D6GXLV0G58"
+};
+
+    firebase.initializeApp(firebaseConfig);
+  </script>
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="smarthomeautomation">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>smarthomeautomation</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

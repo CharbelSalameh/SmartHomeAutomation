@@ -1,0 +1,35 @@
+// services/storage_service.dart
+import 'dart:io';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
+
+class StorageService {
+  final FirebaseStorage _storage = FirebaseStorage.instance;
+
+  Future<String> uploadProfilePicture(String userId, XFile image) async {
+    try {
+      final Reference storageRef =
+          _storage.ref().child('profile_pictures').child('$userId.jpg');
+
+      final UploadTask uploadTask = storageRef.putFile(File(image.path));
+      final TaskSnapshot snapshot = await uploadTask;
+      final String downloadUrl = await snapshot.ref.getDownloadURL();
+
+      return downloadUrl;
+    } catch (e) {
+      throw Exception('Failed to upload profile picture: $e');
+    }
+  }
+
+  Future<void> deleteProfilePicture(String userId) async {
+    try {
+      await _storage
+          .ref()
+          .child('profile_pictures')
+          .child('$userId.jpg')
+          .delete();
+    } catch (e) {
+      throw Exception('Failed to delete profile picture: $e');
+    }
+  }
+}
