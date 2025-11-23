@@ -11,6 +11,7 @@ class AppUser {
   String? profilePictureUrl;
   final DateTime? dateOfBirth;
   final String? gender;
+  String? passwordHash; // Mutable to allow setting after creation
   final DateTime createdAt;
   DateTime updatedAt;
 
@@ -26,6 +27,7 @@ class AppUser {
     this.profilePictureUrl,
     this.dateOfBirth,
     this.gender,
+    this.passwordHash,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -43,6 +45,7 @@ class AppUser {
       'profilePictureUrl': profilePictureUrl,
       'dateOfBirth': dateOfBirth?.toIso8601String(),
       'gender': gender,
+      'passwordHash': passwordHash,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -63,6 +66,7 @@ class AppUser {
           ? DateTime.parse(map['dateOfBirth'])
           : null,
       gender: map['gender'],
+      passwordHash: map['passwordHash'],
       createdAt: DateTime.parse(map['createdAt']),
       updatedAt: DateTime.parse(map['updatedAt']),
     );

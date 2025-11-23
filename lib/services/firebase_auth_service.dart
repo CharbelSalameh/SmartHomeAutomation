@@ -85,6 +85,17 @@ class FirebaseAuthService {
     }
   }
 
+  // --- DELETE CURRENT USER ---
+  Future<void> deleteCurrentUser() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) throw Exception("No user logged in.");
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      throw _handleAuthException(e);
+    }
+  }
+
   // --- ERROR HANDLER ---
   String _handleAuthException(FirebaseAuthException e) {
     switch (e.code) {

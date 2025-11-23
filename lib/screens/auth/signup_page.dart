@@ -46,8 +46,6 @@ class _SignUpFormState extends State<SignUpForm> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
-  final List<String> _genders = ['male', 'female', 'other'];
-
   @override
   void initState() {
     super.initState();
@@ -372,28 +370,32 @@ class _SignUpFormState extends State<SignUpForm> {
                           ),
                     ),
                     const SizedBox(height: 8),
-                    DropdownButtonFormField<String>(
-                      value: _gender,
-                      items: _genders.map((gender) {
-                        String label;
-                        if (gender == 'male') {
-                          label = AppLocalizations.of(context)!.male;
-                        } else if (gender == 'female') {
-                          label = AppLocalizations.of(context)!.female;
-                        } else {
-                          label = gender;
-                        }
-                        return DropdownMenuItem(
-                          value: gender,
-                          child: Text(label),
-                        );
-                      }).toList(),
-                      onChanged: (value) => setState(() => _gender = value!),
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      ),
+                    // Radio buttons for gender selection
+                    Row(
+                      children: [
+                        Expanded(
+                          child: RadioListTile<String>(
+                            title: Text(AppLocalizations.of(context)!.male),
+                            value: 'male',
+                            groupValue: _gender,
+                            onChanged: (value) =>
+                                setState(() => _gender = value!),
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                          ),
+                        ),
+                        Expanded(
+                          child: RadioListTile<String>(
+                            title: Text(AppLocalizations.of(context)!.female),
+                            value: 'female',
+                            groupValue: _gender,
+                            onChanged: (value) =>
+                                setState(() => _gender = value!),
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

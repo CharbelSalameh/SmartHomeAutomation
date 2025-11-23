@@ -31,19 +31,14 @@ class FirestoreService {
   /// Create a new user in Firestore
   Future<void> createUser(AppUser user) async {
     try {
-      // Check if username already exists
-      final existingUser = await getUserByUsername(user.username);
-      if (existingUser != null) {
-        throw Exception('Username already exists');
-      }
-
       // Check if email already exists
       final existingEmail = await getUserByEmail(user.email);
       if (existingEmail != null) {
         throw Exception('Email already exists');
       }
 
-      await usersCollection.doc(user.id).set(user.toMap());
+      // Use email as document ID
+      await usersCollection.doc(user.email).set(user.toMap());
     } catch (e) {
       throw Exception('Failed to create user: $e');
     }
@@ -127,26 +122,26 @@ class FirestoreService {
   /// Update user profile
   Future<void> updateUser(AppUser user) async {
     try {
-      await usersCollection.doc(user.id).update(user.toMap());
+      await usersCollection.doc(user.email).update(user.toMap());
     } catch (e) {
       throw Exception('Failed to update user: $e');
     }
   }
 
   /// Delete user account and all associated data
-  Future<void> deleteUser(String userId) async {
+  Future<void> deleteUser(String userEmail) async {
     try {
       // Delete user's devices first
-      final devices = await getUserDevices(userId);
+      final devices = await getUserDevices(userEmail);
       for (final device in devices) {
-        await deleteDevice(userId, device.id);
+        await deleteDevice(userEmail, device.id);
       }
 
       // Delete user's settings
-      await settingsCollection.doc(userId).delete();
+      await settingsCollection.doc(userEmail).delete();
 
       // Finally delete the user
-      await usersCollection.doc(userId).delete();
+      await usersCollection.doc(userEmail).delete();
     } catch (e) {
       throw Exception('Failed to delete user: $e');
     }

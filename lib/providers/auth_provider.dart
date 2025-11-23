@@ -32,7 +32,8 @@ class AuthProvider with ChangeNotifier {
       final user =
           await _authService.signInWithEmailAndPassword(email, password);
       if (user != null) {
-        final userData = await _firestoreService.getUserById(user.uid);
+        // Use email as document ID
+        final userData = await _firestoreService.getUserByEmail(email);
         _currentUser = userData;
         notifyListeners();
         return true;
@@ -50,13 +51,13 @@ class AuthProvider with ChangeNotifier {
     try {
       final user = await _authService.signInWithGoogle();
       if (user != null) {
-        // Check if user exists in Firestore
-        var userData = await _firestoreService.getUserById(user.uid);
+        // Check if user exists in Firestore using email
+        var userData = await _firestoreService.getUserByEmail(user.email!);
 
         if (userData == null) {
-          // Create new user
+          // Create new user with email as ID
           userData = AppUser(
-            id: user.uid,
+            id: user.email!, // Use email as ID
             email: user.email!,
             username: user.email!.split('@').first,
             firstname: user.displayName?.split(' ').first ?? '',
@@ -84,18 +85,26 @@ class AuthProvider with ChangeNotifier {
       {XFile? profileImage}) async {
     _setLoading(true);
     try {
-      // Check if username is unique
-      final existingUser =
-          await _firestoreService.getUserByUsername(user.username);
-      if (existingUser != null) {
-        throw Exception('Username already exists');
-      }
-
+      // Create Firebase Auth user first (so we have authentication for Firestore queries)
       final authUser = await _authService.createUserWithEmailAndPassword(
           user.email, password);
 
       if (authUser != null) {
-        final newUser = user.copyWith(id: authUser.uid);
+        // Now check if username is unique (user is authenticated now)
+        final existingUser =
+            await _firestoreService.getUserByUsername(user.username);
+        if (existingUser != null) {
+          // Username exists, delete the auth user we just created
+          await _authService.deleteCurrentUser();
+          throw Exception('Username already exists');
+        }
+
+        // Hash the password
+        final passwordHash = FirestoreService.hashPassword(password);
+
+        // Use email as document ID
+        final newUser = user.copyWith(id: user.email);
+        newUser.passwordHash = passwordHash;
 
         // Upload profile picture if provided
         if (profileImage != null) {
@@ -136,8 +145,9 @@ class AuthProvider with ChangeNotifier {
     _setLoading(true);
     try {
       final user = _authService.currentUser;
-      if (user != null) {
-        final userData = await _firestoreService.getUserById(user.uid);
+      if (user != null && user.email != null) {
+        // Use email to restore session
+        final userData = await _firestoreService.getUserByEmail(user.email!);
         if (userData != null) {
           _currentUser = userData;
           notifyListeners();
