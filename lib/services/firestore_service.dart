@@ -37,8 +37,8 @@ class FirestoreService {
         throw Exception('Email already exists');
       }
 
-      // Use email as document ID
-      await usersCollection.doc(user.email).set(user.toMap());
+      // Use email as document ID (normalized to lowercase)
+      await usersCollection.doc(user.email.toLowerCase()).set(user.toMap());
     } catch (e) {
       throw Exception('Failed to create user: $e');
     }
@@ -88,13 +88,11 @@ class FirestoreService {
   /// Get user by email
   Future<AppUser?> getUserByEmail(String email) async {
     try {
-      final query = await usersCollection
-          .where('email', isEqualTo: email.toLowerCase())
-          .limit(1)
-          .get();
+      // Since email is now the document ID, fetch directly
+      final doc = await usersCollection.doc(email.toLowerCase()).get();
 
-      if (query.docs.isNotEmpty) {
-        return AppUser.fromMap(query.docs.first.data() as Map<String, dynamic>);
+      if (doc.exists) {
+        return AppUser.fromMap(doc.data() as Map<String, dynamic>);
       }
       return null;
     } catch (e) {
@@ -122,7 +120,7 @@ class FirestoreService {
   /// Update user profile
   Future<void> updateUser(AppUser user) async {
     try {
-      await usersCollection.doc(user.email).update(user.toMap());
+      await usersCollection.doc(user.email.toLowerCase()).update(user.toMap());
     } catch (e) {
       throw Exception('Failed to update user: $e');
     }
@@ -131,17 +129,19 @@ class FirestoreService {
   /// Delete user account and all associated data
   Future<void> deleteUser(String userEmail) async {
     try {
+      final normalizedEmail = userEmail.toLowerCase();
+
       // Delete user's devices first
-      final devices = await getUserDevices(userEmail);
+      final devices = await getUserDevices(normalizedEmail);
       for (final device in devices) {
-        await deleteDevice(userEmail, device.id);
+        await deleteDevice(normalizedEmail, device.id);
       }
 
       // Delete user's settings
-      await settingsCollection.doc(userEmail).delete();
+      await settingsCollection.doc(normalizedEmail).delete();
 
       // Finally delete the user
-      await usersCollection.doc(userEmail).delete();
+      await usersCollection.doc(normalizedEmail).delete();
     } catch (e) {
       throw Exception('Failed to delete user: $e');
     }

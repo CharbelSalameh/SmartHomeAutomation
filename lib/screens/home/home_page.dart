@@ -28,10 +28,10 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _loadDevices() async {
     setState(() => _isLoading = true);
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final firestoreService =
         Provider.of<FirestoreService>(context, listen: false);
-    final userId = userProvider.currentUser?.id;
+    final userId = authProvider.currentUser?.id;
 
     if (userId != null) {
       try {
@@ -51,8 +51,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _changeAddress() async {
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
-    final currentAddress = userProvider.currentUser?.address ?? '';
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final currentAddress = authProvider.currentUser?.address ?? '';
     final controller = TextEditingController(text: currentAddress);
     final l10n = AppLocalizations.of(context)!;
 
@@ -85,7 +85,7 @@ class _HomePageState extends State<HomePage> {
           ElevatedButton(
             onPressed: () {
               if (controller.text.trim().isNotEmpty) {
-                userProvider.updateUserAddress(controller.text.trim());
+                authProvider.updateUserAddress(controller.text.trim());
               }
               Navigator.pop(context);
             },
@@ -103,144 +103,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _addDeviceDialog() async {
-    String selectedType = 'Light';
-    final nameController = TextEditingController();
-    final roomController = TextEditingController();
-    final l10n = AppLocalizations.of(context)!;
-
-    await showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Text(
-            l10n.addDevice,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(
-                    labelText: l10n.deviceName,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    prefixIcon: const Icon(Icons.devices),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: roomController,
-                  decoration: InputDecoration(
-                    labelText: l10n.room,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    prefixIcon: const Icon(Icons.room),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  value: selectedType,
-                  decoration: InputDecoration(
-                    labelText: l10n.deviceType,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    prefixIcon: const Icon(Icons.category),
-                  ),
-                  items: DeviceType.deviceIcons.entries.map((entry) {
-                    return DropdownMenuItem(
-                      value: entry.key,
-                      child: Row(
-                        children: [
-                          Text(entry.value['icon']),
-                          const SizedBox(width: 8),
-                          Text(entry.key),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setDialogState(() => selectedType = value!);
-                  },
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (nameController.text.trim().isEmpty) return;
-
-                final userProvider =
-                    Provider.of<UserProvider>(context, listen: false);
-                final firestoreService =
-                    Provider.of<FirestoreService>(context, listen: false);
-                final userId = userProvider.currentUser?.id;
-
-                if (userId == null) return;
-
-                final newDevice = Device(
-                  id: DateTime.now()
-                      .millisecondsSinceEpoch
-                      .toString(), // Simple ID generation, Firestore usually handles this if using add()
-                  name: nameController.text.trim(),
-                  room: roomController.text.trim(),
-                  deviceType: selectedType,
-                  userId: userId,
-                  isActive: false,
-                  createdAt: DateTime.now(),
-                  updatedAt: DateTime.now(),
-                );
-
-                try {
-                  await firestoreService.addDevice(userId, newDevice);
-                  setState(() => devices.insert(0, newDevice));
-                  Navigator.pop(context);
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        l10n.deviceAdded,
-                      ),
-                      backgroundColor: Colors.green,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  );
-                } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Failed to add device: $e'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurple,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(l10n.addDevice),
-            ),
-          ],
-        ),
-      ),
-    );
+    // Navigate to the full-featured AddDevicePage
+    await Navigator.pushNamed(context, '/add-device');
+    // Reload devices after returning from add device page
+    _loadDevices();
   }
 
   Future<void> _toggleDevice(int index) async {
@@ -324,8 +190,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildHeader() {
-    final userProvider = Provider.of<UserProvider>(context);
-    final currentUser = userProvider.currentUser;
+    final authProvider = Provider.of<AuthProvider>(context);
+    final currentUser = authProvider.currentUser;
     final l10n = AppLocalizations.of(context)!;
     final address = currentUser?.address ?? l10n.address;
 
@@ -353,7 +219,13 @@ class _HomePageState extends State<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.welcomeBack(currentUser?.firstname ?? 'User'),
+                    l10n.welcomeBack(
+                      currentUser != null && currentUser.firstname.isNotEmpty
+                          ? currentUser.firstname
+                          : (currentUser != null && currentUser.email.isNotEmpty
+                              ? currentUser.email.split('@').first
+                              : 'User'),
+                    ),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -563,7 +435,9 @@ class _HomePageState extends State<HomePage> {
               _buildMenuCard(
                 icon: Icons.person,
                 title: l10n.profile,
-                subtitle: currentUser?.email ?? 'User',
+                subtitle: currentUser != null && (currentUser.firstname.isNotEmpty || currentUser.lastname.isNotEmpty)
+                    ? '${currentUser.firstname} ${currentUser.lastname}'.trim()
+                    : (currentUser?.email ?? 'User'),
                 onTap: () => Navigator.pushNamed(context, '/profile'),
               ),
               _buildMenuCard(

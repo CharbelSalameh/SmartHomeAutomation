@@ -160,6 +160,23 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<void> updateUserAddress(String newAddress) async {
+    if (_currentUser == null) return;
+
+    try {
+      final updatedUser = _currentUser!.copyWith(
+        address: newAddress,
+        id: _currentUser!.id,
+      );
+
+      await _firestoreService.updateUser(updatedUser);
+      _currentUser = updatedUser;
+      notifyListeners();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   void _setLoading(bool loading) {
     _isLoading = loading;
     notifyListeners();
