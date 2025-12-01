@@ -32,11 +32,23 @@ class _AddDevicePageState extends State<AddDevicePage> {
   bool _showCustomRoomInput = false;
   bool _showCustomDeviceTypeInput = false;
   bool _isActive = true;
+  String? _selectedAddressId;
 
   @override
   void initState() {
     super.initState();
     _checkForCustomInputs();
+
+    // Initialize selected address if available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user =
+          Provider.of<AuthProvider>(context, listen: false).currentUser;
+      if (user != null && user.addresses.isNotEmpty) {
+        setState(() {
+          _selectedAddressId = user.addresses.first.id;
+        });
+      }
+    });
   }
 
   void _checkForCustomInputs() {
@@ -80,6 +92,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
             ? _customDeviceTypeController.text.trim()
             : _selectedDeviceType,
         userId: currentUser.id,
+        addressId: _selectedAddressId,
         isActive: _isActive,
         ipAddress: _ipAddressController.text.trim().isEmpty
             ? null
@@ -204,6 +217,45 @@ class _AddDevicePageState extends State<AddDevicePage> {
                 onChanged: (value) => setState(() => _isActive = value),
               ),
               const SizedBox(height: 20),
+
+              // Address Selection
+              if (Provider.of<AuthProvider>(context)
+                      .currentUser
+                      ?.addresses
+                      .isNotEmpty ??
+                  false) ...[
+                Text(
+                  'Address Location *',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _selectedAddressId,
+                  items: Provider.of<AuthProvider>(context)
+                      .currentUser!
+                      .addresses
+                      .map((address) {
+                    return DropdownMenuItem(
+                      value: address.id,
+                      child: Text(address.nickname),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedAddressId = value;
+                    });
+                  },
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.location_on),
+                  ),
+                  validator: (value) =>
+                      value == null ? 'Please select an address' : null,
+                ),
+                const SizedBox(height: 20),
+              ],
 
               // Room Selection
               Text(

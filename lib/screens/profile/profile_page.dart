@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import 'dart:io' show File;
+import 'dart:typed_data';
 
 import '../../providers/user_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../models/user_model.dart';
 import '../../widgets/phone_number_field.dart';
 import '../../utils/validators.dart';
+import './add_address_page.dart';
+import './edit_address_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -26,7 +29,6 @@ class _ProfilePageState extends State<ProfilePage> {
   final TextEditingController _lastnameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _addressController = TextEditingController();
   final TextEditingController _dateOfBirthController = TextEditingController();
 
   String _countryCode = '+1';
@@ -60,7 +62,6 @@ class _ProfilePageState extends State<ProfilePage> {
         _emailController.text = user.email;
         _phoneController.text = user.phoneNumber ?? '';
         _countryCode = user.countryCode ?? '+1';
-        _addressController.text = user.address ?? '';
         _gender = user.gender ?? 'male';
         _selectedDate = user.dateOfBirth;
 
@@ -88,15 +89,32 @@ class _ProfilePageState extends State<ProfilePage> {
         });
 
         final userProvider = Provider.of<UserProvider>(context, listen: false);
+
         await userProvider.updateProfilePicture(image);
+
+        // Clear the local image since it's now uploaded
+        setState(() {
+          _profileImage = null;
+        });
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Profile picture updated successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error picking image: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error picking image: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -133,7 +151,12 @@ class _ProfilePageState extends State<ProfilePage> {
         lastname: _lastnameController.text.trim(),
         phoneNumber: _phoneController.text.trim(),
         countryCode: _countryCode,
-        address: _addressController.text.trim(),
+        // Addresses are managed separately via add/remove dialogs
+        // We keep existing addresses here to avoid overwriting them with empty list
+        // if we were to pass addresses: []
+        // But copyWith uses existing if null is passed? No, copyWith takes nullable.
+        // If we don't pass addresses, it keeps existing.
+        // So we just remove the addresses parameter from copyWith call.
         dateOfBirth: _selectedDate,
         gender: _gender,
         id: currentUser.id,
@@ -170,13 +193,62 @@ class _ProfilePageState extends State<ProfilePage> {
     });
   }
 
-  ImageProvider<Object>? _getProfileImage(user) {
-    if (user.profilePictureUrl != null) {
-      return NetworkImage(user.profilePictureUrl!);
-    } else if (_profileImage != null) {
-      return FileImage(File(_profileImage!.path));
+  Future<void> _navigateToAddAddress() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddAddressPage(),
+      ),
+    );
+  }
+
+  Future<void> _navigateToEditAddress(Address address) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditAddressPage(address: address),
+      ),
+    );
+  }
+
+  Widget _buildProfileAvatar(AppUser user) {
+    // Debug: Print the profile picture URL
+    debugPrint('ProfilePage: Profile Picture URL: ${user.profilePictureUrl}');
+
+    // If we have a URL from Firebase, show it
+    if (user.profilePictureUrl != null && user.profilePictureUrl!.isNotEmpty) {
+      return CircleAvatar(
+        radius: 60,
+        backgroundColor: Colors.grey.shade200,
+        backgroundImage: NetworkImage(user.profilePictureUrl!),
+      );
     }
-    return null;
+    // If we have a locally selected image, show it
+    else if (_profileImage != null) {
+      return FutureBuilder<Uint8List>(
+        future: _profileImage!.readAsBytes(),
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            return CircleAvatar(
+              radius: 60,
+              backgroundColor: Colors.grey.shade200,
+              backgroundImage: MemoryImage(snapshot.data!),
+            );
+          }
+          return CircleAvatar(
+            radius: 60,
+            backgroundColor: Colors.grey.shade200,
+            child: const CircularProgressIndicator(),
+          );
+        },
+      );
+    }
+    // No image available
+    return CircleAvatar(
+      radius: 60,
+      backgroundColor: Colors.grey.shade200,
+      child: const Icon(Icons.person, size: 50),
+    );
   }
 
   @override
@@ -248,15 +320,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         // Profile Picture
                         Stack(
                           children: [
-                            CircleAvatar(
-                              radius: 60,
-                              backgroundColor: Colors.grey.shade200,
-                              backgroundImage: _getProfileImage(user),
-                              child: user.profilePictureUrl == null &&
-                                      _profileImage == null
-                                  ? const Icon(Icons.person, size: 50)
-                                  : null,
-                            ),
+                            _buildProfileAvatar(user),
                             if (_isEditing)
                               Positioned(
                                 bottom: 0,
@@ -318,6 +382,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         // Phone Number
                         PhoneNumberField(
                           controller: _phoneController,
+                          initialCountryCode: _countryCode,
                           onCountryCodeChanged: (code) => _countryCode = code,
                           readOnly: !_isEditing,
                         ),
@@ -363,15 +428,150 @@ class _ProfilePageState extends State<ProfilePage> {
                           ],
                         ),
                         const SizedBox(height: 16),
-                        // Address
-                        TextFormField(
-                          controller: _addressController,
-                          decoration: const InputDecoration(
-                            labelText: 'Address',
-                            prefixIcon: Icon(Icons.location_on),
+                        // Address - Single Box Design
+                        const Text('Address:',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          maxLines: 2,
-                          readOnly: !_isEditing,
+                          child: Row(
+                            children: [
+                              // Leading location icon
+                              const Icon(Icons.location_on,
+                                  color: Colors.deepPurple),
+                              const SizedBox(width: 12),
+                              // Address name
+                              Expanded(
+                                child: Text(
+                                  user.addresses.isEmpty
+                                      ? 'No address selected'
+                                      : user.addresses
+                                          .firstWhere(
+                                            (a) =>
+                                                a.id ==
+                                                (user.currentAddressId ??
+                                                    user.addresses.first.id),
+                                            orElse: () => user.addresses.first,
+                                          )
+                                          .nickname,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              // Trailing buttons (right to left: dropdown, add, edit)
+                              if (user.addresses.isNotEmpty) ...[
+                                // Edit button
+                                IconButton(
+                                  icon: const Icon(Icons.edit,
+                                      color: Colors.blue, size: 20),
+                                  onPressed: () {
+                                    final currentAddress =
+                                        user.addresses.firstWhere(
+                                      (a) =>
+                                          a.id ==
+                                          (user.currentAddressId ??
+                                              user.addresses.first.id),
+                                      orElse: () => user.addresses.first,
+                                    );
+                                    _navigateToEditAddress(currentAddress);
+                                  },
+                                  tooltip: 'Edit Address',
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              // Add button
+                              IconButton(
+                                icon: const Icon(Icons.add_circle,
+                                    color: Colors.deepPurple, size: 20),
+                                onPressed: _navigateToAddAddress,
+                                tooltip: 'Add Address',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                              const SizedBox(width: 8),
+                              // Dropdown button
+                              if (user.addresses.isNotEmpty)
+                                PopupMenuButton<String>(
+                                  icon: const Icon(Icons.arrow_drop_down,
+                                      color: Colors.grey),
+                                  tooltip: 'Select Address',
+                                  padding: EdgeInsets.zero,
+                                  onSelected: (String addressId) async {
+                                    final userProvider =
+                                        Provider.of<UserProvider>(context,
+                                            listen: false);
+                                    try {
+                                      await userProvider
+                                          .setCurrentAddress(addressId);
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                'Current address set to: ${user.addresses.firstWhere((a) => a.id == addressId).nickname}'),
+                                            duration:
+                                                const Duration(seconds: 2),
+                                          ),
+                                        );
+                                      }
+                                    } catch (e) {
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                'Error setting address: $e'),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  },
+                                  itemBuilder: (BuildContext context) {
+                                    return user.addresses
+                                        .map((Address address) {
+                                      final isCurrent = address.id ==
+                                          (user.currentAddressId ??
+                                              user.addresses.first.id);
+                                      return PopupMenuItem<String>(
+                                        value: address.id,
+                                        child: Row(
+                                          children: [
+                                            if (isCurrent)
+                                              const Icon(Icons.check,
+                                                  color: Colors.deepPurple,
+                                                  size: 16),
+                                            if (isCurrent)
+                                              const SizedBox(width: 8),
+                                            Text(
+                                              address.nickname,
+                                              style: TextStyle(
+                                                fontWeight: isCurrent
+                                                    ? FontWeight.bold
+                                                    : FontWeight.normal,
+                                                color: isCurrent
+                                                    ? Colors.deepPurple
+                                                    : null,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }).toList();
+                                  },
+                                ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 32),
                         // Account Created Info
@@ -383,11 +583,72 @@ class _ProfilePageState extends State<ProfilePage> {
                                 .format(user.createdAt)),
                           ),
                         ),
+                        const SizedBox(height: 32),
+                        // Delete Account Button
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () => _showDeleteConfirmation(context),
+                            icon: const Icon(Icons.delete_forever,
+                                color: Colors.white),
+                            label: const Text('Delete Account'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 32),
                       ],
                     ),
                   ),
                 ),
     );
+  }
+
+  Future<void> _showDeleteConfirmation(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Account'),
+        content: const Text(
+          'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently lost.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      try {
+        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+        await authProvider.deleteAccount();
+
+        if (mounted) {
+          // Navigate to login/signup screen and remove all previous routes
+          Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error deleting account: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    }
   }
 
   @override
@@ -397,7 +658,6 @@ class _ProfilePageState extends State<ProfilePage> {
     _lastnameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
-    _addressController.dispose();
     _dateOfBirthController.dispose();
     super.dispose();
   }

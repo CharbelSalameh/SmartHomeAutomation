@@ -141,6 +141,31 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<void> deleteAccount() async {
+    _setLoading(true);
+    try {
+      if (_currentUser == null) {
+        throw Exception('No user logged in');
+      }
+
+      final email = _currentUser!.email;
+
+      // 1. Delete Firestore data
+      await _firestoreService.deleteUser(email);
+
+      // 2. Delete Firebase Auth user
+      await _authService.deleteCurrentUser();
+
+      // 3. Clear local state
+      _currentUser = null;
+      notifyListeners();
+    } catch (e) {
+      rethrow;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   Future<void> restoreSession() async {
     _setLoading(true);
     try {
@@ -160,12 +185,15 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateUserAddress(String newAddress) async {
+  Future<void> addAddress(Address newAddress) async {
     if (_currentUser == null) return;
 
     try {
+      final currentAddresses = List<Address>.from(_currentUser!.addresses);
+      currentAddresses.add(newAddress);
+
       final updatedUser = _currentUser!.copyWith(
-        address: newAddress,
+        addresses: currentAddresses,
         id: _currentUser!.id,
       );
 

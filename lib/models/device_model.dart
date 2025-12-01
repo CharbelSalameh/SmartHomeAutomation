@@ -7,6 +7,7 @@ class Device {
   final String room;
   final String deviceType;
   final String userId;
+  final String? addressId; // Added to link device to an address
   final bool isActive;
   final double? powerConsumption;
   final String? ipAddress;
@@ -23,6 +24,7 @@ class Device {
     required this.room,
     required this.deviceType,
     required this.userId,
+    this.addressId,
     this.isActive = false,
     this.powerConsumption,
     this.ipAddress,
@@ -41,6 +43,7 @@ class Device {
       'room': room,
       'deviceType': deviceType,
       'userId': userId,
+      'addressId': addressId,
       'isActive': isActive,
       'powerConsumption': powerConsumption,
       'ipAddress': ipAddress,
@@ -60,6 +63,7 @@ class Device {
       room: map['room'],
       deviceType: map['deviceType'],
       userId: map['userId'],
+      addressId: map['addressId'],
       isActive: map['isActive'] ?? false,
       powerConsumption: map['powerConsumption'],
       ipAddress: map['ipAddress'],
@@ -76,6 +80,7 @@ class Device {
     String? name,
     String? room,
     String? deviceType,
+    String? addressId,
     bool? isActive,
     double? powerConsumption,
     String? ipAddress,
@@ -90,6 +95,7 @@ class Device {
       room: room ?? this.room,
       deviceType: deviceType ?? this.deviceType,
       userId: userId,
+      addressId: addressId ?? this.addressId,
       isActive: isActive ?? this.isActive,
       powerConsumption: powerConsumption ?? this.powerConsumption,
       ipAddress: ipAddress ?? this.ipAddress,

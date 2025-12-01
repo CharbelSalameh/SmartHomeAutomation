@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
+import '../profile/add_address_page.dart';
+import '../profile/edit_address_page.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../providers/user_provider.dart';
@@ -18,7 +20,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
   List<Device> devices = [];
-  bool _isLoading = true;
 
   @override
   void initState() {
@@ -27,7 +28,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _loadDevices() async {
-    setState(() => _isLoading = true);
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final firestoreService =
         Provider.of<FirestoreService>(context, listen: false);
@@ -41,65 +41,9 @@ class _HomePageState extends State<HomePage> {
         });
       } catch (e) {
         // Handle error
-        print('Error loading devices: $e');
+        debugPrint('Error loading devices: $e');
       }
     }
-
-    setState(() {
-      _isLoading = false;
-    });
-  }
-
-  Future<void> _changeAddress() async {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final currentAddress = authProvider.currentUser?.address ?? '';
-    final controller = TextEditingController(text: currentAddress);
-    final l10n = AppLocalizations.of(context)!;
-
-    await showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: Text(
-          '${l10n.edit} ${l10n.address}',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            hintText: l10n.address,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            filled: true,
-            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                authProvider.updateUserAddress(controller.text.trim());
-              }
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.deepPurple,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _addDeviceDialog() async {
@@ -191,9 +135,25 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildHeader() {
     final authProvider = Provider.of<AuthProvider>(context);
-    final currentUser = authProvider.currentUser;
+    final userProvider = Provider.of<UserProvider>(context);
+    final currentUser = userProvider.currentUser ?? authProvider.currentUser;
     final l10n = AppLocalizations.of(context)!;
-    final address = currentUser?.address ?? l10n.address;
+
+    // Debug: Print the profile picture URL
+    debugPrint(
+        'HomePage: Profile Picture URL: ${currentUser?.profilePictureUrl}');
+
+    // Get current address based on currentAddressId
+    String address = l10n.address;
+    if (currentUser?.addresses.isNotEmpty ?? false) {
+      final currentAddress = currentUser!.addresses.firstWhere(
+        (a) =>
+            a.id ==
+            (currentUser.currentAddressId ?? currentUser.addresses.first.id),
+        orElse: () => currentUser.addresses.first,
+      );
+      address = currentAddress.nickname;
+    }
 
     return Container(
       width: double.infinity,
@@ -235,41 +195,166 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               CircleAvatar(
+                radius: 20,
                 backgroundColor: Colors.white.withOpacity(0.2),
-                child: IconButton(
-                  icon: const Icon(Icons.person, color: Colors.white),
-                  onPressed: () => setState(() => _selectedIndex = 2),
-                ),
+                child: currentUser?.profilePictureUrl != null &&
+                        currentUser!.profilePictureUrl!.isNotEmpty
+                    ? ClipOval(
+                        child: InkWell(
+                          onTap: () => setState(() => _selectedIndex = 2),
+                          child: Image.network(
+                            currentUser.profilePictureUrl!,
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return const Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              return IconButton(
+                                icon: const Icon(Icons.person,
+                                    color: Colors.white),
+                                onPressed: () =>
+                                    setState(() => _selectedIndex = 2),
+                              );
+                            },
+                          ),
+                        ),
+                      )
+                    : IconButton(
+                        icon: const Icon(Icons.person, color: Colors.white),
+                        onPressed: () => setState(() => _selectedIndex = 2),
+                      ),
               ),
             ],
           ),
           const SizedBox(height: 20),
-          GestureDetector(
-            onTap: _changeAddress,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.location_on, color: Colors.white.withOpacity(0.8)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      address,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.location_on, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    address,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  Icon(Icons.edit, color: Colors.white.withOpacity(0.6)),
-                ],
-              ),
+                ),
+                // Edit Button
+                if (currentUser?.addresses.isNotEmpty ?? false)
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Colors.white, size: 20),
+                    tooltip: 'Edit Address',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      final currentAddress = currentUser!.addresses.firstWhere(
+                        (a) =>
+                            a.id ==
+                            (currentUser.currentAddressId ??
+                                currentUser.addresses.first.id),
+                        orElse: () => currentUser.addresses.first,
+                      );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              EditAddressPage(address: currentAddress),
+                        ),
+                      );
+                    },
+                  ),
+                const SizedBox(width: 12),
+                // Add Button
+                IconButton(
+                  icon: const Icon(Icons.add_circle,
+                      color: Colors.white, size: 20),
+                  tooltip: 'Add Address',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddAddressPage(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+                // Dropdown
+                if (currentUser?.addresses.isNotEmpty ?? false)
+                  PopupMenuButton<String>(
+                    icon:
+                        const Icon(Icons.arrow_drop_down, color: Colors.white),
+                    tooltip: 'Select Address',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onSelected: (String addressId) async {
+                      try {
+                        await userProvider.setCurrentAddress(addressId);
+                      } catch (e) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Error setting address: $e'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    itemBuilder: (BuildContext context) {
+                      return currentUser!.addresses.map((addr) {
+                        final isCurrent = addr.id ==
+                            (currentUser.currentAddressId ??
+                                currentUser.addresses.first.id);
+                        return PopupMenuItem<String>(
+                          value: addr.id,
+                          child: Row(
+                            children: [
+                              if (isCurrent)
+                                const Icon(Icons.check,
+                                    color: Colors.deepPurple, size: 16),
+                              if (isCurrent) const SizedBox(width: 8),
+                              Text(
+                                addr.nickname,
+                                style: TextStyle(
+                                  fontWeight: isCurrent
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: isCurrent ? Colors.deepPurple : null,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList();
+                    },
+                  ),
+              ],
             ),
           ),
         ],
@@ -335,53 +420,70 @@ class _HomePageState extends State<HomePage> {
   Widget _buildHomeContent() {
     final l10n = AppLocalizations.of(context)!;
 
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
     return Column(
       children: [
         _buildHeader(),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: devices.isEmpty
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.devices_other,
-                        size: 80,
-                        color: Colors.grey.shade400,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.noDevices,
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.grey.shade600,
-                          fontWeight: FontWeight.w500,
+            child: Column(
+              children: [
+                Expanded(
+                  child: _getFilteredDevices().isEmpty
+                      ? Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.devices_other,
+                              size: 80,
+                              color: Colors.grey.shade400,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              l10n.noDevices,
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.grey.shade600,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.addFirstDevice,
+                              style: TextStyle(color: Colors.grey.shade500),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        )
+                      : ListView.separated(
+                          itemCount: _getFilteredDevices().length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) => _buildDeviceCard(
+                              _getFilteredDevices()[index], index),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.addFirstDevice,
-                        style: TextStyle(color: Colors.grey.shade500),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  )
-                : ListView.separated(
-                    itemCount: devices.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 12),
-                    itemBuilder: (context, index) =>
-                        _buildDeviceCard(devices[index], index),
-                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
     );
+  }
+
+  List<Device> _getFilteredDevices() {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final currentUser = userProvider.currentUser;
+
+    // Filter by current address if one is set
+    if (currentUser?.currentAddressId != null) {
+      return devices
+          .where((d) => d.addressId == currentUser!.currentAddressId)
+          .toList();
+    }
+
+    // Otherwise show all devices
+    return devices;
   }
 
   Widget _buildNotifications() {
@@ -435,7 +537,9 @@ class _HomePageState extends State<HomePage> {
               _buildMenuCard(
                 icon: Icons.person,
                 title: l10n.profile,
-                subtitle: currentUser != null && (currentUser.firstname.isNotEmpty || currentUser.lastname.isNotEmpty)
+                subtitle: currentUser != null &&
+                        (currentUser.firstname.isNotEmpty ||
+                            currentUser.lastname.isNotEmpty)
                     ? '${currentUser.firstname} ${currentUser.lastname}'.trim()
                     : (currentUser?.email ?? 'User'),
                 onTap: () => Navigator.pushNamed(context, '/profile'),

@@ -1,6 +1,7 @@
 // services/firestore_service.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 
 import '../models/user_model.dart';
@@ -55,7 +56,7 @@ class FirestoreService {
       }
       return null;
     } catch (e) {
-      print('Error getting settings: $e');
+      debugPrint('Error getting settings: $e');
       return null;
     }
   }
@@ -67,7 +68,7 @@ class FirestoreService {
           .doc(settings.userId)
           .set(settings.toMap());
     } catch (e) {
-      print('Error saving settings: $e');
+      debugPrint('Error saving settings: $e');
       rethrow;
     }
   }
@@ -239,6 +240,24 @@ class FirestoreService {
       await getUserDevicesCollection(userId).doc(deviceId).delete();
     } catch (e) {
       throw Exception('Failed to delete device: $e');
+    }
+  }
+
+  /// Delete all devices linked to a specific address
+  Future<void> deleteDevicesByAddressId(String userId, String addressId) async {
+    try {
+      final querySnapshot = await getUserDevicesCollection(userId)
+          .where('addressId', isEqualTo: addressId)
+          .get();
+
+      final batch = _firestore.batch();
+      for (final doc in querySnapshot.docs) {
+        batch.delete(doc.reference);
+      }
+
+      await batch.commit();
+    } catch (e) {
+      throw Exception('Failed to delete devices by address: $e');
     }
   }
 

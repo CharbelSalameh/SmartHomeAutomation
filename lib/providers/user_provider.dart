@@ -25,13 +25,107 @@ class UserProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateUserAddress(String newAddress) async {
+  Future<void> addAddress(Address newAddress) async {
+    if (_currentUser == null) return;
+
+    _setLoading(true);
+    try {
+      final currentAddresses = List<Address>.from(_currentUser!.addresses);
+      currentAddresses.add(newAddress);
+
+      final updatedUser = _currentUser!.copyWith(
+        addresses: currentAddresses,
+        id: _currentUser!.id,
+      );
+
+      await _firestoreService.updateUser(updatedUser);
+      _currentUser = updatedUser;
+      notifyListeners();
+    } catch (e) {
+      rethrow;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> removeAddress(String addressId) async {
+    if (_currentUser == null) return;
+
+    _setLoading(true);
+    try {
+      final currentAddresses = List<Address>.from(_currentUser!.addresses);
+      currentAddresses.removeWhere((a) => a.id == addressId);
+
+      final updatedUser = _currentUser!.copyWith(
+        addresses: currentAddresses,
+        id: _currentUser!.id,
+      );
+
+      await _firestoreService.updateUser(updatedUser);
+      _currentUser = updatedUser;
+      notifyListeners();
+    } catch (e) {
+      rethrow;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> updateAddress(Address updatedAddress) async {
+    if (_currentUser == null) return;
+
+    _setLoading(true);
+    try {
+      final currentAddresses = List<Address>.from(_currentUser!.addresses);
+      final index =
+          currentAddresses.indexWhere((a) => a.id == updatedAddress.id);
+
+      if (index != -1) {
+        currentAddresses[index] = updatedAddress;
+
+        final updatedUser = _currentUser!.copyWith(
+          addresses: currentAddresses,
+          id: _currentUser!.id,
+        );
+
+        await _firestoreService.updateUser(updatedUser);
+        _currentUser = updatedUser;
+        notifyListeners();
+      }
+    } catch (e) {
+      rethrow;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> removeAddressWithDevices(String addressId) async {
+    if (_currentUser == null) return;
+
+    _setLoading(true);
+    try {
+      // First, delete all devices linked to this address
+      await _firestoreService.deleteDevicesByAddressId(
+        _currentUser!.id,
+        addressId,
+      );
+
+      // Then remove the address
+      await removeAddress(addressId);
+    } catch (e) {
+      rethrow;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> setCurrentAddress(String addressId) async {
     if (_currentUser == null) return;
 
     _setLoading(true);
     try {
       final updatedUser = _currentUser!.copyWith(
-        address: newAddress,
+        currentAddressId: addressId,
         id: _currentUser!.id,
       );
 

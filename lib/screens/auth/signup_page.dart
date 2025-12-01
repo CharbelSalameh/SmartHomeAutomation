@@ -35,7 +35,15 @@ class _SignUpFormState extends State<SignUpForm> {
       TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _dateOfBirthController = TextEditingController();
-  final TextEditingController _addressController = TextEditingController();
+
+  // Address Controllers
+  final TextEditingController _nicknameController = TextEditingController();
+  final TextEditingController _streetController = TextEditingController();
+  final TextEditingController _apartmentController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _stateController = TextEditingController();
+  final TextEditingController _countryController = TextEditingController();
+  final TextEditingController _zipCodeController = TextEditingController();
 
   String _gender = 'male';
   String _countryCode = '+1';
@@ -138,9 +146,24 @@ class _SignUpFormState extends State<SignUpForm> {
             ? _phoneController.text.trim()
             : null,
         countryCode: _countryCode,
-        address: _addressController.text.trim().isNotEmpty
-            ? _addressController.text.trim()
-            : null,
+        addresses: [
+          Address(
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            nickname: _nicknameController.text.trim(),
+            street: _streetController.text.trim().isEmpty
+                ? null
+                : _streetController.text.trim(),
+            apartment: _apartmentController.text.trim().isEmpty
+                ? null
+                : _apartmentController.text.trim(),
+            city: _cityController.text.trim(),
+            state: _stateController.text.trim(),
+            country: _countryController.text.trim(),
+            zipCode: _zipCodeController.text.trim().isEmpty
+                ? null
+                : _zipCodeController.text.trim(),
+          )
+        ],
         dateOfBirth: _selectedDate,
         gender: _gender,
         profilePictureUrl: null, // Will be set after upload
@@ -492,13 +515,87 @@ class _SignUpFormState extends State<SignUpForm> {
                 const SizedBox(height: 16),
 
                 // Address
+                // Address Section
+                Text(
+                  'Address Details',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                const SizedBox(height: 16),
+
+                // Nickname (Required)
                 CustomTextField(
-                  controller: _addressController,
-                  labelText: AppLocalizations.of(context)!.address,
-                  hintText: AppLocalizations.of(context)!.address,
-                  prefixIcon: const Icon(Icons.location_on_outlined),
-                  maxLines: 2,
-                  validator: Validators.validateAddress,
+                  controller: _nicknameController,
+                  labelText: 'Address Nickname *',
+                  hintText: 'e.g., Home, Office',
+                  prefixIcon: const Icon(Icons.label),
+                  validator: (value) =>
+                      Validators.requiredField(value, 'nickname'),
+                  isRequired: true,
+                ),
+                const SizedBox(height: 16),
+
+                // Street (Optional)
+                CustomTextField(
+                  controller: _streetController,
+                  labelText: 'Street Address',
+                  hintText: 'e.g., 123 Main Street',
+                  prefixIcon: const Icon(Icons.home),
+                ),
+                const SizedBox(height: 16),
+
+                // Apartment (Optional)
+                CustomTextField(
+                  controller: _apartmentController,
+                  labelText: 'Apartment/Unit',
+                  hintText: 'e.g., Apt 4B',
+                  prefixIcon: const Icon(Icons.apartment),
+                ),
+                const SizedBox(height: 16),
+
+                // City (Required)
+                CustomTextField(
+                  controller: _cityController,
+                  labelText: 'City *',
+                  hintText: 'e.g., New York',
+                  prefixIcon: const Icon(Icons.location_city),
+                  validator: (value) => Validators.requiredField(value, 'city'),
+                  isRequired: true,
+                ),
+                const SizedBox(height: 16),
+
+                // State (Required)
+                CustomTextField(
+                  controller: _stateController,
+                  labelText: 'State/Province *',
+                  hintText: 'e.g., NY',
+                  prefixIcon: const Icon(Icons.map),
+                  validator: (value) =>
+                      Validators.requiredField(value, 'state'),
+                  isRequired: true,
+                ),
+                const SizedBox(height: 16),
+
+                // Country (Required)
+                CustomTextField(
+                  controller: _countryController,
+                  labelText: 'Country *',
+                  hintText: 'e.g., United States',
+                  prefixIcon: const Icon(Icons.public),
+                  validator: (value) =>
+                      Validators.requiredField(value, 'country'),
+                  isRequired: true,
+                ),
+                const SizedBox(height: 16),
+
+                // Zip Code (Optional)
+                CustomTextField(
+                  controller: _zipCodeController,
+                  labelText: 'Zip/Postal Code',
+                  hintText: 'e.g., 10001',
+                  prefixIcon: const Icon(Icons.markunread_mailbox),
+                  keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 24),
 
@@ -598,7 +695,14 @@ class _SignUpFormState extends State<SignUpForm> {
     _confirmPasswordController.dispose();
     _phoneController.dispose();
     _dateOfBirthController.dispose();
-    _addressController.dispose();
+
+    _nicknameController.dispose();
+    _streetController.dispose();
+    _apartmentController.dispose();
+    _cityController.dispose();
+    _stateController.dispose();
+    _countryController.dispose();
+    _zipCodeController.dispose();
     super.dispose();
   }
 }

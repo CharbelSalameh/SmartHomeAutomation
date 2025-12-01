@@ -5,12 +5,14 @@ import '../utils/constants.dart';
 class PhoneNumberField extends StatefulWidget {
   final TextEditingController controller;
   final ValueChanged<String> onCountryCodeChanged;
+  final String? initialCountryCode;
   final bool readOnly;
 
   const PhoneNumberField({
     super.key,
     required this.controller,
     required this.onCountryCodeChanged,
+    this.initialCountryCode,
     this.readOnly = false,
   });
 
@@ -24,7 +26,13 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
   @override
   void initState() {
     super.initState();
-    widget.onCountryCodeChanged(_selectedCountryCode);
+    if (widget.initialCountryCode != null) {
+      _selectedCountryCode = widget.initialCountryCode!;
+    }
+    // Don't call onCountryCodeChanged here to avoid overwriting parent state if it's already set
+    // or if we want to respect the initial value passed from parent.
+    // But if we want to ensure parent knows the default, we might need it.
+    // However, the issue is that parent passes a value, and we overwrite it with '+1' if we don't use initialCountryCode.
   }
 
   @override

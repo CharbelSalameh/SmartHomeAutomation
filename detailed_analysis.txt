@@ -1,0 +1,93 @@
+﻿   info - 'background' is deprecated and shouldn't be used. Use surface instead. This feature was deprecated after v3.18.0-0.1.pre - lib\providers\theme_notifier.dart:135:9 - deprecated_member_use
+   info - 'background' is deprecated and shouldn't be used. Use surface instead. This feature was deprecated after v3.18.0-0.1.pre - lib\providers\theme_notifier.dart:214:9 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\auth\login_page.dart:57:30 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\auth\login_page.dart:82:30 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\screens\auth\login_page.dart:131:42 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\screens\auth\login_page.dart:137:40 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\auth\login_page.dart:187:30 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\auth\signup_page.dart:75:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\auth\signup_page.dart:168:28 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\auth\signup_page.dart:264:30 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\auth\signup_page.dart:386:29 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\auth\signup_page.dart:387:29 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\auth\signup_page.dart:397:29 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\auth\signup_page.dart:398:29 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\add_device_page.dart:121:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\add_device_page.dart:122:21 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\add_device_page.dart:124:28 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\add_device_page.dart:194:28 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\home\add_device_page.dart:235:19 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\home\add_device_page.dart:270:17 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\home\add_device_page.dart:320:17 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\home\devices_page.dart:133:23 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\devices_page.dart:191:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\devices_page.dart:209:36 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\devices_page.dart:260:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\devices_page.dart:263:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\devices_page.dart:277:56 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\devices_page.dart:280:43 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\devices_page.dart:285:30 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\devices_page.dart:287:30 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\devices_page.dart:311:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\devices_page.dart:312:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\devices_page.dart:397:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\devices_page.dart:398:35 - deprecated_member_use
+   info - Invalid use of a private type in a public API - lib\screens\home\home_page.dart:16:3 - library_private_types_in_public_api
+warning - The value of the field '_isLoading' isn't used - lib\screens\home\home_page.dart:22:8 - unused_field
+   info - Don't invoke 'print' in production code - lib\screens\home\home_page.dart:46:9 - avoid_print
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\home_page.dart:143:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\home_page.dart:164:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\home\home_page.dart:177:28 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:249:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:263:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:268:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:281:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:307:21 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:308:21 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:317:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:333:23 - deprecated_member_use
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre - lib\screens\home\home_page.dart:338:13 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\home\home_page.dart:370:23 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\home\home_page.dart:622:59 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:89:56 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:93:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:152:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:159:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:181:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:185:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:241:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\profile_page.dart:245:40 - use_build_context_synchronously
+   info - Missing type annotation - lib\screens\profile\profile_page.dart:258:43 - strict_top_level_inference
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:336:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:340:19 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:347:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:351:19 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:358:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:362:19 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:415:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:417:19 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:424:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_page.dart:426:19 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\settings_page.dart:477:54 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\profile\settings_page.dart:479:41 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\screens\profile\settings_page.dart:673:30 - use_build_context_synchronously
+   info - Don't invoke 'print' in production code - lib\services\firestore_service.dart:58:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\firestore_service.dart:70:7 - avoid_print
+
+flutter : 75 issues found. 
+(ran in 1.8s)
+At line:1 char:1
++ flutter analyze 
+--no-preamble 2>&1 | 
+Out-File -FilePath 
+detailed_anal ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (75   
+  issues found. (ran in    
+ 1.8s):String) [], Remo    
+teException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
