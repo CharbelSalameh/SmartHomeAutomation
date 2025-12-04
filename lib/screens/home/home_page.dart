@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
-import '../profile/add_address_page.dart';
-import '../profile/edit_address_page.dart';
-
 import '../../providers/auth_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../models/device_model.dart';
 import '../../services/firestore_service.dart';
+import '../../widgets/weather_widget.dart';
+import '../profile/add_address_page.dart';
+import '../profile/edit_address_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -194,49 +194,57 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: Colors.white.withOpacity(0.2),
-                child: currentUser?.profilePictureUrl != null &&
-                        currentUser!.profilePictureUrl!.isNotEmpty
-                    ? ClipOval(
-                        child: InkWell(
-                          onTap: () => setState(() => _selectedIndex = 2),
-                          child: Image.network(
-                            currentUser.profilePictureUrl!,
-                            width: 40,
-                            height: 40,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return const Center(
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
+              Row(
+                children: [
+                  const WeatherWidget(),
+                  const SizedBox(width: 12),
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: Colors.white.withOpacity(0.2),
+                    child: currentUser?.profilePictureUrl != null &&
+                            currentUser!.profilePictureUrl!.isNotEmpty
+                        ? ClipOval(
+                            child: InkWell(
+                              onTap: () => setState(() => _selectedIndex = 2),
+                              child: Image.network(
+                                currentUser.profilePictureUrl!,
+                                width: 40,
+                                height: 40,
+                                fit: BoxFit.cover,
+                                loadingBuilder:
+                                    (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return const Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                          Colors.white,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              );
-                            },
-                            errorBuilder: (context, error, stackTrace) {
-                              return IconButton(
-                                icon: const Icon(Icons.person,
-                                    color: Colors.white),
-                                onPressed: () =>
-                                    setState(() => _selectedIndex = 2),
-                              );
-                            },
+                                  );
+                                },
+                                errorBuilder: (context, error, stackTrace) {
+                                  return IconButton(
+                                    icon: const Icon(Icons.person,
+                                        color: Colors.white),
+                                    onPressed: () =>
+                                        setState(() => _selectedIndex = 2),
+                                  );
+                                },
+                              ),
+                            ),
+                          )
+                        : IconButton(
+                            icon: const Icon(Icons.person, color: Colors.white),
+                            onPressed: () => setState(() => _selectedIndex = 2),
                           ),
-                        ),
-                      )
-                    : IconButton(
-                        icon: const Icon(Icons.person, color: Colors.white),
-                        onPressed: () => setState(() => _selectedIndex = 2),
-                      ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -22,6 +22,7 @@ class AppConfig {
   static const bool enableVoiceControl = false;
 
   // API Configuration
+  static const String openWeatherMapApiKey = '43a67672ce3990dad37d64115c59237e';
   static const int apiTimeout = 30; // seconds
   static const int maxImageSize = 5 * 1024 * 1024; // 5MB
 

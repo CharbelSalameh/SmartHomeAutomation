@@ -49,7 +49,9 @@ class _AddAddressPageState extends State<AddAddressPage> {
       }
 
       // 2. Get current position
-      final position = await Geolocator.getCurrentPosition();
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
 
       // 3. Get address from coordinates
       // On Web, use OpenStreetMap (Nominatim) as fallback if Google API fails or is not configured
@@ -70,9 +72,17 @@ class _AddAddressPageState extends State<AddAddressPage> {
 
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
+        // Prioritize subLocality (e.g. district/town) over locality (city) if available and distinct
+        String city = place.locality ?? '';
+        if (place.subLocality != null &&
+            place.subLocality!.isNotEmpty &&
+            place.subLocality != city) {
+          city = place.subLocality!;
+        }
+
         _fillAddressFields(
           street: place.street,
-          city: place.locality,
+          city: city,
           state: place.administrativeArea,
           country: place.country,
           zipCode: place.postalCode,
@@ -105,12 +115,19 @@ class _AddAddressPageState extends State<AddAddressPage> {
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
+      debugPrint('Nominatim response: $data');
       final address = data['address'];
 
       if (address != null) {
         _fillAddressFields(
-          street: address['road'] ?? address['pedestrian'] ?? address['suburb'],
-          city: address['city'] ?? address['town'] ?? address['village'],
+          street: address['road'] ??
+              address['pedestrian'] ??
+              address['house_number'],
+          city: address['town'] ??
+              address['village'] ??
+              address['city'] ??
+              address['suburb'] ??
+              address['neighbourhood'],
           state: address['state'],
           country: address['country'],
           zipCode: address['postcode'],
