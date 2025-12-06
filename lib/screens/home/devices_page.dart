@@ -5,6 +5,7 @@ import 'package:smarthomeautomation/screens/home/add_device_page.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_notifier.dart';
+import '../devices/ac_control_page.dart';
 import '../../services/firestore_service.dart';
 import '../../models/device_model.dart';
 import '../../utils/helpers.dart';
@@ -130,7 +131,7 @@ class _DevicesPageState extends State<DevicesPage> {
                     const SizedBox(height: 12),
                     // Room Filter
                     DropdownButtonFormField<String>(
-                      value: _filterRoom,
+                      initialValue: _filterRoom,
                       items: _availableRoomsList.map((room) {
                         return DropdownMenuItem<String>(
                           value: room,
@@ -188,7 +189,7 @@ class _DevicesPageState extends State<DevicesPage> {
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withOpacity(0.3),
+                            .withValues(alpha: 0.3),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -206,7 +207,7 @@ class _DevicesPageState extends State<DevicesPage> {
                               color: Theme.of(context)
                                   .colorScheme
                                   .onSurface
-                                  .withOpacity(0.6),
+                                  .withValues(alpha: 0.6),
                             ),
                       ),
                     ],
@@ -257,6 +258,8 @@ class _DeviceCard extends StatelessWidget {
       final updatedDevice = device.copyWith(isActive: !device.isActive);
       await firestoreService.updateDevice(currentUser.id, updatedDevice);
 
+      if (!context.mounted) return;
+
       Helpers.showSnackBar(context,
           'Device ${updatedDevice.isActive ? 'activated' : 'deactivated'}');
     } catch (e) {
@@ -274,6 +277,8 @@ class _DeviceCard extends StatelessWidget {
 
     if (confirmed) {
       try {
+        if (!context.mounted) return;
+
         final authProvider = Provider.of<AuthProvider>(context, listen: false);
         final currentUser = authProvider.currentUser;
         final firestoreService =
@@ -282,8 +287,10 @@ class _DeviceCard extends StatelessWidget {
         if (currentUser == null) return;
 
         await firestoreService.deleteDevice(currentUser.id, device.id);
+        if (!context.mounted) return;
         Helpers.showSnackBar(context, 'Device deleted successfully');
       } catch (e) {
+        if (!context.mounted) return;
         Helpers.showSnackBar(context, 'Error deleting device: $e',
             isError: true);
       }
@@ -291,6 +298,16 @@ class _DeviceCard extends StatelessWidget {
   }
 
   void _showDeviceDetails(BuildContext context) {
+    if (device.deviceType == 'Air Conditioner') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ACControlPage(device: device),
+        ),
+      );
+      return;
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -308,8 +325,8 @@ class _DeviceCard extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: (deviceIcon?['color'] as Color?)?.withOpacity(0.1) ??
-                Colors.grey.withOpacity(0.1),
+            color: (deviceIcon?['color'] as Color?)?.withValues(alpha: 0.1) ??
+                Colors.grey.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: Text(
@@ -394,8 +411,9 @@ class _DeviceDetailsSheet extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: (deviceIcon?['color'] as Color?)?.withOpacity(0.1) ??
-                      Colors.grey.withOpacity(0.1),
+                  color: (deviceIcon?['color'] as Color?)
+                          ?.withValues(alpha: 0.1) ??
+                      Colors.grey.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Text(

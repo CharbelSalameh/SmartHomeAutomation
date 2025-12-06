@@ -50,7 +50,9 @@ class _LoginPageState extends State<LoginPage> {
         _passwordController.text,
       );
 
-      if (success && mounted) {
+      if (!mounted) return;
+
+      if (success) {
         Helpers.showSnackBar(context, 'Login successful!');
         Navigator.pushReplacementNamed(context, '/home');
       } else {
@@ -75,7 +77,9 @@ class _LoginPageState extends State<LoginPage> {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       final success = await authProvider.signInWithGoogle();
 
-      if (success && mounted) {
+      if (!mounted) return;
+
+      if (success) {
         Helpers.showSnackBar(context, 'Google sign in successful!');
         Navigator.pushReplacementNamed(context, '/home');
       } else {
@@ -100,19 +104,19 @@ class _LoginPageState extends State<LoginPage> {
   void _forgotPassword() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Forgot Password'),
         content: const Text(
           'Please contact support to reset your password.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               final Uri emailLaunchUri = Uri(
                 scheme: 'mailto',
                 path: 'csalameh131@gmail.com',
@@ -184,7 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withOpacity(0.7),
+                            .withValues(alpha: 0.7),
                       ),
                   textAlign: TextAlign.center,
                 ),

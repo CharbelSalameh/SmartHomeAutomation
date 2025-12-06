@@ -7,6 +7,7 @@ import 'dart:convert';
 import '../models/user_model.dart';
 import '../models/device_model.dart';
 import '../models/app_settings.dart';
+import '../models/notification_model.dart';
 
 class FirestoreService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -221,6 +222,14 @@ class FirestoreService {
         .map((snapshot) => snapshot.docs
             .map((doc) => Device.fromMap(doc.data() as Map<String, dynamic>))
             .toList());
+  }
+
+  /// Get real-time stream of a single device
+  Stream<Device> getDeviceStream(String userId, String deviceId) {
+    return getUserDevicesCollection(userId)
+        .doc(deviceId)
+        .snapshots()
+        .map((doc) => Device.fromMap(doc.data() as Map<String, dynamic>));
   }
 
   /// Update a device
@@ -562,5 +571,38 @@ class FirestoreService {
     } catch (e) {
       throw Exception('Failed to import user data: $e');
     }
+  }
+
+  // ========== NOTIFICATIONS ==========
+
+  Stream<List<AppNotification>> getUserNotificationsStream(String userId) {
+    return usersCollection
+        .doc(userId)
+        .collection('notifications')
+        .orderBy('timestamp', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => AppNotification.fromMap(
+                doc.id, doc.data() as Map<String, dynamic>))
+            .toList());
+  }
+
+  Future<void> markNotificationAsRead(
+      String userId, String notificationId) async {
+    await usersCollection
+        .doc(userId)
+        .collection('notifications')
+        .doc(notificationId)
+        .update({'isRead': true});
+  }
+
+  Future<void> addNotification(
+      String userId, String title, String message) async {
+    await usersCollection.doc(userId).collection('notifications').add({
+      'title': title,
+      'message': message,
+      'timestamp': Timestamp.now(),
+      'isRead': false,
+    });
   }
 }

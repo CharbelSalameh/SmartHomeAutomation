@@ -23,41 +23,42 @@ class LanguageSelector extends StatefulWidget {
 }
 
 class _LanguageSelectorState extends State<LanguageSelector> {
-  final Map<String, Map<String, String>> _languages = {
-    'en': {
-      'name': 'English',
-      'nativeName': 'English',
-      'flag': '🇺🇸',
-    },
-    'ar': {
-      'name': 'Arabic',
-      'nativeName': 'العربية',
-      'flag': '🇸🇦',
-    },
-    // Add more languages as needed
-    'fr': {
-      'name': 'French',
-      'nativeName': 'Français',
-      'flag': '🇫🇷',
-    },
-    'es': {
-      'name': 'Spanish',
-      'nativeName': 'Español',
-      'flag': '🇪🇸',
-    },
-    'de': {
-      'name': 'German',
-      'nativeName': 'Deutsch',
-      'flag': '🇩🇪',
-    },
-  };
+  Map<String, Map<String, String>> _getLanguages(BuildContext context) {
+    return {
+      'en': {
+        'name': AppLocalizations.of(context)!.english,
+        'nativeName': 'English',
+        'flag': '🇺🇸',
+      },
+      'ar': {
+        'name': AppLocalizations.of(context)!.arabic,
+        'nativeName': 'العربية',
+        'flag': '🇸🇦',
+      },
+      'fr': {
+        'name': AppLocalizations.of(context)!.french,
+        'nativeName': 'Français',
+        'flag': '🇫🇷',
+      },
+      'es': {
+        'name': AppLocalizations.of(context)!.spanish,
+        'nativeName': 'Español',
+        'flag': '🇪🇸',
+      },
+      'de': {
+        'name': AppLocalizations.of(context)!.german,
+        'nativeName': 'Deutsch',
+        'flag': '🇩🇪',
+      },
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final localeNotifier = Provider.of<LocaleNotifier>(context);
     final currentLanguage = localeNotifier.locale?.languageCode ?? 'en';
-    final currentLanguageInfo =
-        _languages[currentLanguage] ?? _languages['en']!;
+    final languages = _getLanguages(context);
+    final currentLanguageInfo = languages[currentLanguage] ?? languages['en']!;
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
@@ -142,6 +143,7 @@ class _LanguageSelectorState extends State<LanguageSelector> {
     final localeNotifier = Provider.of<LocaleNotifier>(context, listen: false);
     String? selectedLanguage = localeNotifier.locale?.languageCode;
     final l10n = AppLocalizations.of(context)!;
+    final languages = _getLanguages(context);
 
     await showDialog(
       context: context,
@@ -151,7 +153,7 @@ class _LanguageSelectorState extends State<LanguageSelector> {
           width: double.maxFinite,
           child: ListView(
             shrinkWrap: true,
-            children: _languages.entries.map((entry) {
+            children: languages.entries.map((entry) {
               final languageCode = entry.key;
               final languageInfo = entry.value;
               final isSelected = selectedLanguage == languageCode;
@@ -202,8 +204,8 @@ class _LanguageSelectorState extends State<LanguageSelector> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-                'Language changed to ${_languages[languageCode]?['name'] ?? 'Unknown'}'),
+            content: Text(AppLocalizations.of(context)!.languageChangedTo(
+                _getLanguages(context)[languageCode]?['name'] ?? 'Unknown')),
             backgroundColor: Colors.green,
           ),
         );
@@ -212,7 +214,8 @@ class _LanguageSelectorState extends State<LanguageSelector> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to change language: $e'),
+            content: Text(AppLocalizations.of(context)!
+                .failedToChangeLanguage(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -248,43 +251,43 @@ class CompactLanguageSelector extends StatelessWidget {
         localeNotifier.setLocale(Locale(languageCode));
       },
       itemBuilder: (context) => [
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'en',
           child: Row(
             children: [
-              Text('🇺🇸'),
-              SizedBox(width: 8),
-              Text('English'),
+              const Text('🇺🇸'),
+              const SizedBox(width: 8),
+              Text(AppLocalizations.of(context)!.english),
             ],
           ),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'ar',
           child: Row(
             children: [
-              Text('🇸🇦'),
-              SizedBox(width: 8),
-              Text('العربية'),
+              const Text('🇸🇦'),
+              const SizedBox(width: 8),
+              Text(AppLocalizations.of(context)!.arabic),
             ],
           ),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'fr',
           child: Row(
             children: [
-              Text('🇫🇷'),
-              SizedBox(width: 8),
-              Text('Français'),
+              const Text('🇫🇷'),
+              const SizedBox(width: 8),
+              Text(AppLocalizations.of(context)!.french),
             ],
           ),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'es',
           child: Row(
             children: [
-              Text('🇪🇸'),
-              SizedBox(width: 8),
-              Text('Español'),
+              const Text('🇪🇸'),
+              const SizedBox(width: 8),
+              Text(AppLocalizations.of(context)!.spanish),
             ],
           ),
         ),

@@ -9,12 +9,14 @@ import '../../services/firestore_service.dart';
 import '../../widgets/weather_widget.dart';
 import '../profile/add_address_page.dart';
 import '../profile/edit_address_page.dart';
+import '../devices/ac_control_page.dart';
+import '../../models/notification_model.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  _HomePageState createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
@@ -36,6 +38,7 @@ class _HomePageState extends State<HomePage> {
     if (userId != null) {
       try {
         final loadedDevices = await firestoreService.getUserDevices(userId);
+        if (!mounted) return;
         setState(() {
           devices = loadedDevices;
         });
@@ -49,6 +52,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _addDeviceDialog() async {
     // Navigate to the full-featured AddDevicePage
     await Navigator.pushNamed(context, '/add-device');
+    if (!mounted) return;
     // Reload devices after returning from add device page
     _loadDevices();
   }
@@ -71,6 +75,7 @@ class _HomePageState extends State<HomePage> {
     try {
       await firestoreService.toggleDeviceStatus(userId, device.id, newState);
     } catch (e) {
+      if (!mounted) return;
       // Revert on error
       setState(() {
         devices[index] = device.copyWith(isActive: !newState);
@@ -96,6 +101,7 @@ class _HomePageState extends State<HomePage> {
 
     try {
       await firestoreService.deleteDevice(userId, device.id);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${device.name} removed'),
@@ -109,6 +115,7 @@ class _HomePageState extends State<HomePage> {
     } catch (e) {
       // Revert (reload devices)
       _loadDevices();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to delete device: $e')),
       );
@@ -200,7 +207,7 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(width: 12),
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: Colors.white.withOpacity(0.2),
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
                     child: currentUser?.profilePictureUrl != null &&
                             currentUser!.profilePictureUrl!.isNotEmpty
                         ? ClipOval(
@@ -252,7 +259,7 @@ class _HomePageState extends State<HomePage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -386,17 +393,27 @@ class _HomePageState extends State<HomePage> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              color.withOpacity(0.1),
-              color.withOpacity(0.05),
+              color.withValues(alpha: 0.1),
+              color.withValues(alpha: 0.05),
             ],
           ),
         ),
         child: ListTile(
+          onTap: () {
+            if (device.deviceType == 'Air Conditioner') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ACControlPage(device: device),
+                ),
+              );
+            }
+          },
           contentPadding: const EdgeInsets.all(16),
           leading: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
+              color: color.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Text(icon, style: const TextStyle(fontSize: 20)),
@@ -408,16 +425,17 @@ class _HomePageState extends State<HomePage> {
           subtitle: Text(
             '${device.deviceType} • ${device.room}',
             style: TextStyle(
-                color: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.color
-                    ?.withOpacity(0.7)),
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.color
+                  ?.withValues(alpha: 0.8),
+            ),
           ),
           trailing: Switch(
             value: device.isActive,
             onChanged: (_) => _toggleDevice(index),
-            activeColor: color,
+            activeThumbColor: color,
           ),
           onLongPress: () => _deleteDevice(index),
         ),
@@ -495,39 +513,137 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildNotifications() {
+    final userProvider = Provider.of<UserProvider>(context);
+    final firestoreService =
+        Provider.of<FirestoreService>(context, listen: false);
+    final userId = userProvider.currentUser?.id;
+
+    if (userId == null) return _buildHeader();
+
     return Column(
       children: [
         _buildHeader(),
         Expanded(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.notifications_none,
-                  size: 80,
-                  color: Colors.grey.shade400,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'No notifications',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w500,
+          child: StreamBuilder<List<AppNotification>>(
+            stream: firestoreService.getUserNotificationsStream(userId),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.notifications_none,
+                        size: 80,
+                        color: Colors.grey.shade400,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No notifications',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'You\'re all caught up!',
+                        style: TextStyle(color: Colors.grey.shade500),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'You\'re all caught up!',
-                  style: TextStyle(color: Colors.grey.shade500),
-                ),
-              ],
-            ),
+                );
+              }
+
+              final notifications = snapshot.data!;
+              return ListView.builder(
+                padding: EdgeInsets.zero,
+                itemCount: notifications.length,
+                itemBuilder: (context, index) {
+                  final notification = notifications[index];
+                  return Card(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    elevation: notification.isRead ? 0 : 2,
+                    color: notification.isRead
+                        ? Theme.of(context).colorScheme.surfaceContainerHighest
+                        : Theme.of(context).colorScheme.surface,
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: notification.isRead
+                            ? Colors.grey
+                            : Colors.deepPurple,
+                        child: const Icon(Icons.notifications,
+                            color: Colors.white, size: 20),
+                      ),
+                      title: Text(
+                        notification.title,
+                        style: TextStyle(
+                          fontWeight: notification.isRead
+                              ? FontWeight.normal
+                              : FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 4),
+                          Text(
+                            notification.message,
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _formatTimestamp(notification.timestamp),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant
+                                  .withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ],
+                      ),
+                      onTap: () async {
+                        if (!notification.isRead) {
+                          await firestoreService.markNotificationAsRead(
+                              userId, notification.id);
+                        }
+                      },
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
       ],
     );
+  }
+
+  String _formatTimestamp(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (difference.inDays > 0) {
+      return '${difference.inDays}d ago';
+    } else if (difference.inHours > 0) {
+      return '${difference.inHours}h ago';
+    } else if (difference.inMinutes > 0) {
+      return '${difference.inMinutes}m ago';
+    } else {
+      return 'Just now';
+    }
   }
 
   Widget _buildMenu() {
@@ -676,7 +792,8 @@ class _HomePageState extends State<HomePage> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
-            BoxShadow(blurRadius: 20, color: Colors.black.withOpacity(0.1)),
+            BoxShadow(
+                blurRadius: 20, color: Colors.black.withValues(alpha: 0.1)),
           ],
         ),
         child: ClipRRect(
@@ -684,34 +801,84 @@ class _HomePageState extends State<HomePage> {
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
           ),
-          child: BottomNavigationBar(
-            currentIndex: _selectedIndex,
-            onTap: (index) => setState(() => _selectedIndex = index),
-            backgroundColor:
-                Theme.of(context).bottomNavigationBarTheme.backgroundColor ??
-                    Colors.white,
-            selectedItemColor: Colors.deepPurple,
-            unselectedItemColor: Colors.grey.shade600,
-            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
-            type: BottomNavigationBarType.fixed,
-            elevation: 0,
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home_rounded),
-                activeIcon: Icon(Icons.home_filled),
-                label: 'Home',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.notifications_outlined),
-                activeIcon: Icon(Icons.notifications),
-                label: 'Alerts',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.menu_rounded),
-                activeIcon: Icon(Icons.menu),
-                label: 'Menu',
-              ),
-            ],
+          child: Builder(
+            builder: (builderContext) {
+              final userProvider = Provider.of<UserProvider>(builderContext);
+              final firestoreService =
+                  Provider.of<FirestoreService>(builderContext, listen: false);
+
+              return StreamBuilder<List<AppNotification>>(
+                stream: userProvider.currentUser?.id != null
+                    ? firestoreService.getUserNotificationsStream(
+                        userProvider.currentUser!.id)
+                    : null,
+                builder: (context, snapshot) {
+                  // Count unread notifications
+                  int unreadCount = 0;
+                  if (snapshot.hasData) {
+                    unreadCount = snapshot.data!.where((n) => !n.isRead).length;
+                  }
+
+                  return BottomNavigationBar(
+                    currentIndex: _selectedIndex,
+                    onTap: (index) => setState(() => _selectedIndex = index),
+                    backgroundColor: Theme.of(context)
+                            .bottomNavigationBarTheme
+                            .backgroundColor ??
+                        Colors.white,
+                    selectedItemColor: Colors.deepPurple,
+                    unselectedItemColor: Colors.grey.shade600,
+                    selectedLabelStyle:
+                        const TextStyle(fontWeight: FontWeight.w500),
+                    type: BottomNavigationBarType.fixed,
+                    elevation: 0,
+                    items: [
+                      const BottomNavigationBarItem(
+                        icon: Icon(Icons.home_rounded),
+                        activeIcon: Icon(Icons.home_filled),
+                        label: 'Home',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: unreadCount > 0
+                            ? Badge(
+                                label: Text(
+                                  unreadCount.toString(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                backgroundColor: Colors.deepPurple,
+                                child: const Icon(Icons.notifications_outlined),
+                              )
+                            : const Icon(Icons.notifications_outlined),
+                        activeIcon: unreadCount > 0
+                            ? Badge(
+                                label: Text(
+                                  unreadCount.toString(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                backgroundColor: Colors.deepPurple,
+                                child: const Icon(Icons.notifications),
+                              )
+                            : const Icon(Icons.notifications),
+                        label: 'Alerts',
+                      ),
+                      const BottomNavigationBarItem(
+                        icon: Icon(Icons.menu_rounded),
+                        activeIcon: Icon(Icons.menu),
+                        label: 'Menu',
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
           ),
         ),
       ),

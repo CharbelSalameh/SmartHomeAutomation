@@ -1,4 +1,5 @@
 // screens/auth/signup_page.dart
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../l10n/app_localizations.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../services/firestore_service.dart';
 // import '../../providers/theme_notifier.dart';
 // import '../../providers/locale_notifier.dart';
 import '../../models/user_model.dart';
@@ -74,6 +76,8 @@ class _SignUpFormState extends State<SignUpForm> {
         imageQuality: 85,
       );
 
+      if (!mounted) return;
+
       if (image != null) {
         setState(() {
           _profileImage = image;
@@ -109,6 +113,8 @@ class _SignUpFormState extends State<SignUpForm> {
         );
       },
     );
+
+    if (!mounted) return;
 
     if (picked != null && picked != _selectedDate) {
       setState(() {
@@ -178,12 +184,27 @@ class _SignUpFormState extends State<SignUpForm> {
       );
 
       if (success && mounted) {
+        // Add welcome notification
+        final firestoreService =
+            Provider.of<FirestoreService>(context, listen: false);
+        try {
+          await firestoreService.addNotification(
+            user.email.toLowerCase(),
+            'Welcome!',
+            'Welcome to your Smart Home Automation App! If you want any support please reach out.',
+          );
+        } catch (e) {
+          debugPrint('Error adding welcome notification: $e');
+        }
+
         Helpers.showSnackBar(context, 'Account created successfully!');
         Navigator.pushReplacementNamed(context, '/home');
       }
     } catch (e) {
-      Helpers.showSnackBar(context, 'Error creating account: $e',
-          isError: true);
+      if (mounted) {
+        Helpers.showSnackBar(context, 'Error creating account: $e',
+            isError: true);
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -278,7 +299,7 @@ class _SignUpFormState extends State<SignUpForm> {
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withOpacity(0.7),
+                            .withValues(alpha: 0.7),
                       ),
                   textAlign: TextAlign.center,
                 ),

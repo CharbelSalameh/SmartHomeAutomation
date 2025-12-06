@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../l10n/app_localizations.dart';
 
 class SecurityPage extends StatefulWidget {
   const SecurityPage({super.key});
@@ -36,8 +37,8 @@ class _SecurityPageState extends State<SecurityPage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Password changed successfully'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.passwordChanged),
             backgroundColor: Colors.green,
           ),
         );
@@ -51,7 +52,8 @@ class _SecurityPageState extends State<SecurityPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error changing password: $e'),
+            content: Text(AppLocalizations.of(context)!
+                .errorChangingPassword(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -63,7 +65,7 @@ class _SecurityPageState extends State<SecurityPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Change Password'),
+        title: Text(AppLocalizations.of(context)!.changePassword),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -75,7 +77,7 @@ class _SecurityPageState extends State<SecurityPage> {
                 controller: _currentPasswordController,
                 obscureText: _obscureCurrentPassword,
                 decoration: InputDecoration(
-                  labelText: 'Current Password',
+                  labelText: AppLocalizations.of(context)!.currentPassword,
                   suffixIcon: IconButton(
                     icon: Icon(_obscureCurrentPassword
                         ? Icons.visibility_off
@@ -86,7 +88,8 @@ class _SecurityPageState extends State<SecurityPage> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter current password';
+                    return AppLocalizations.of(context)!.requiredField(
+                        AppLocalizations.of(context)!.currentPassword);
                   }
                   return null;
                 },
@@ -96,7 +99,7 @@ class _SecurityPageState extends State<SecurityPage> {
                 controller: _newPasswordController,
                 obscureText: _obscureNewPassword,
                 decoration: InputDecoration(
-                  labelText: 'New Password',
+                  labelText: AppLocalizations.of(context)!.newPassword,
                   suffixIcon: IconButton(
                     icon: Icon(_obscureNewPassword
                         ? Icons.visibility_off
@@ -107,10 +110,11 @@ class _SecurityPageState extends State<SecurityPage> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter new password';
+                    return AppLocalizations.of(context)!.requiredField(
+                        AppLocalizations.of(context)!.newPassword);
                   }
                   if (value.length < 6) {
-                    return 'Password must be at least 6 characters';
+                    return AppLocalizations.of(context)!.weakPassword;
                   }
                   return null;
                 },
@@ -120,7 +124,7 @@ class _SecurityPageState extends State<SecurityPage> {
                 controller: _confirmPasswordController,
                 obscureText: _obscureConfirmPassword,
                 decoration: InputDecoration(
-                  labelText: 'Confirm New Password',
+                  labelText: AppLocalizations.of(context)!.confirmPassword,
                   suffixIcon: IconButton(
                     icon: Icon(_obscureConfirmPassword
                         ? Icons.visibility_off
@@ -131,7 +135,7 @@ class _SecurityPageState extends State<SecurityPage> {
                 ),
                 validator: (value) {
                   if (value != _newPasswordController.text) {
-                    return 'Passwords do not match';
+                    return AppLocalizations.of(context)!.passwordsDontMatch;
                   }
                   return null;
                 },
@@ -139,7 +143,7 @@ class _SecurityPageState extends State<SecurityPage> {
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: _changePassword,
-                child: const Text('Change Password'),
+                child: Text(AppLocalizations.of(context)!.changePassword),
               ),
             ],
           ),

@@ -1,8 +1,9 @@
+// screens/profile/settings_page.dart
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
-
 import '../../providers/theme_notifier.dart';
 import '../../providers/locale_notifier.dart';
 import '../../providers/auth_provider.dart';
@@ -47,7 +48,8 @@ class _SettingsPageState extends State<SettingsPage> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch email app')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!.couldNotLaunchEmail)),
         );
       }
     }
@@ -68,27 +70,29 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Notification Settings'),
+          title: Text(AppLocalizations.of(context)!.notificationSettings),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SwitchListTile(
-                title: const Text('Push Notifications'),
-                subtitle:
-                    const Text('Receive push notifications on your device'),
+                title: Text(AppLocalizations.of(context)!.pushNotifications),
+                subtitle: Text(
+                    AppLocalizations.of(context)!.pushNotificationsSubtitle),
                 value: pushNotifications,
                 onChanged: (value) => setState(() => pushNotifications = value),
               ),
               SwitchListTile(
-                title: const Text('Email Notifications'),
-                subtitle: const Text('Receive notifications via email'),
+                title: Text(AppLocalizations.of(context)!.emailNotifications),
+                subtitle: Text(
+                    AppLocalizations.of(context)!.emailNotificationsSubtitle),
                 value: emailNotifications,
                 onChanged: (value) =>
                     setState(() => emailNotifications = value),
               ),
               SwitchListTile(
-                title: const Text('SMS Notifications'),
-                subtitle: const Text('Receive notifications via SMS'),
+                title: Text(AppLocalizations.of(context)!.smsNotifications),
+                subtitle: Text(
+                    AppLocalizations.of(context)!.smsNotificationsSubtitle),
                 value: smsNotifications,
                 onChanged: (value) => setState(() => smsNotifications = value),
               ),
@@ -132,24 +136,27 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Unit Preferences'),
+          title: Text(AppLocalizations.of(context)!.unitPreferences),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Temperature Unit
                 ListTile(
-                  title: const Text('Temperature Unit'),
+                  title: Text(AppLocalizations.of(context)!.temperatureUnit),
                   subtitle: Text(temperatureUnit == 'celsius'
-                      ? 'Celsius (°C)'
-                      : 'Fahrenheit (°F)'),
+                      ? '${AppLocalizations.of(context)!.celsius} (°C)'
+                      : '${AppLocalizations.of(context)!.fahrenheit} (°F)'),
                   trailing: DropdownButton<String>(
                     value: temperatureUnit,
-                    items: const [
+                    items: [
                       DropdownMenuItem(
-                          value: 'celsius', child: Text('Celsius')),
+                          value: 'celsius',
+                          child: Text(AppLocalizations.of(context)!.celsius)),
                       DropdownMenuItem(
-                          value: 'fahrenheit', child: Text('Fahrenheit')),
+                          value: 'fahrenheit',
+                          child:
+                              Text(AppLocalizations.of(context)!.fahrenheit)),
                     ],
                     onChanged: (value) =>
                         setState(() => temperatureUnit = value!),
@@ -157,23 +164,26 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 // Distance Unit
                 ListTile(
-                  title: const Text('Distance Unit'),
+                  title: Text(AppLocalizations.of(context)!.distanceUnit),
                   subtitle: Text(distanceUnit == 'metric'
-                      ? 'Metric (km)'
-                      : 'Imperial (mi)'),
+                      ? '${AppLocalizations.of(context)!.metric} (km)'
+                      : '${AppLocalizations.of(context)!.imperial} (mi)'),
                   trailing: DropdownButton<String>(
                     value: distanceUnit,
-                    items: const [
-                      DropdownMenuItem(value: 'metric', child: Text('Metric')),
+                    items: [
                       DropdownMenuItem(
-                          value: 'imperial', child: Text('Imperial')),
+                          value: 'metric',
+                          child: Text(AppLocalizations.of(context)!.metric)),
+                      DropdownMenuItem(
+                          value: 'imperial',
+                          child: Text(AppLocalizations.of(context)!.imperial)),
                     ],
                     onChanged: (value) => setState(() => distanceUnit = value!),
                   ),
                 ),
                 // Time Format
                 ListTile(
-                  title: const Text('Time Format'),
+                  title: Text(AppLocalizations.of(context)!.timeFormat),
                   subtitle: Text(timeFormat == '24h'
                       ? '24-hour format'
                       : '12-hour format'),
@@ -188,7 +198,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 // Date Format
                 ListTile(
-                  title: const Text('Date Format'),
+                  title: Text(AppLocalizations.of(context)!.dateFormat),
                   subtitle: Text(_getDateFormatDescription(dateFormat)),
                   trailing: DropdownButton<String>(
                     value: dateFormat,
@@ -262,33 +272,34 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Privacy Settings'),
+          title: Text(AppLocalizations.of(context)!.privacySettings),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SwitchListTile(
-                title: const Text('Data Usage Tracking'),
-                subtitle:
-                    const Text('Help improve the app by sharing usage data'),
+                title: Text(AppLocalizations.of(context)!.dataUsageTracking),
+                subtitle: Text(
+                    AppLocalizations.of(context)!.dataUsageTrackingSubtitle),
                 value: dataUsageTracking,
                 onChanged: (value) => setState(() => dataUsageTracking = value),
               ),
               SwitchListTile(
-                title: const Text('Crash Reporting'),
-                subtitle: const Text(
-                    'Automatically report crashes to help fix issues'),
+                title: Text(AppLocalizations.of(context)!.crashReporting),
+                subtitle:
+                    Text(AppLocalizations.of(context)!.crashReportingSubtitle),
                 value: crashReporting,
                 onChanged: (value) => setState(() => crashReporting = value),
               ),
               SwitchListTile(
-                title: const Text('Analytics'),
-                subtitle: const Text('Help us understand how you use the app'),
+                title: Text(AppLocalizations.of(context)!.analytics),
+                subtitle: Text(AppLocalizations.of(context)!.analyticsSubtitle),
                 value: analyticsEnabled,
                 onChanged: (value) => setState(() => analyticsEnabled = value),
               ),
               SwitchListTile(
-                title: const Text('Location Services'),
-                subtitle: const Text('Allow the app to access your location'),
+                title: Text(AppLocalizations.of(context)!.locationServices),
+                subtitle: Text(
+                    AppLocalizations.of(context)!.locationServicesSubtitle),
                 value: locationServices,
                 onChanged: (value) => setState(() => locationServices = value),
               ),
@@ -324,14 +335,14 @@ class _SettingsPageState extends State<SettingsPage> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Theme'),
+        title: Text(AppLocalizations.of(context)!.selectTheme),
         content: StatefulBuilder(
           builder: (context, setState) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 RadioListTile(
-                  title: const Text('System Default'),
+                  title: Text(AppLocalizations.of(context)!.systemDefault),
                   value: 'system',
                   groupValue: selectedTheme ??
                       (themeNotifier.useSystemTheme
@@ -342,7 +353,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                 ),
                 RadioListTile(
-                  title: const Text('Light Theme'),
+                  title: Text(AppLocalizations.of(context)!.lightTheme),
                   value: 'light',
                   groupValue: selectedTheme ??
                       (themeNotifier.useSystemTheme
@@ -353,7 +364,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                 ),
                 RadioListTile(
-                  title: const Text('Dark Theme'),
+                  title: Text(AppLocalizations.of(context)!.darkTheme),
                   value: 'dark',
                   groupValue: selectedTheme ??
                       (themeNotifier.useSystemTheme
@@ -410,7 +421,7 @@ class _SettingsPageState extends State<SettingsPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 RadioListTile(
-                  title: const Text('English'),
+                  title: Text(AppLocalizations.of(context)!.english),
                   value: 'en',
                   groupValue:
                       selectedLanguage ?? localeNotifier.locale?.languageCode,
@@ -419,7 +430,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                 ),
                 RadioListTile(
-                  title: const Text('Arabic'),
+                  title: Text(AppLocalizations.of(context)!.arabic),
                   value: 'ar',
                   groupValue:
                       selectedLanguage ?? localeNotifier.locale?.languageCode,
@@ -454,10 +465,9 @@ class _SettingsPageState extends State<SettingsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset Settings'),
-        content: const Text(
-          'Are you sure you want to reset all settings to their default values? '
-          'This action cannot be undone.',
+        title: Text(AppLocalizations.of(context)!.resetSettings),
+        content: Text(
+          AppLocalizations.of(context)!.areYouSureReset,
         ),
         actions: [
           TextButton(
@@ -467,13 +477,14 @@ class _SettingsPageState extends State<SettingsPage> {
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Reset'),
+            child: Text(AppLocalizations.of(context)!.reset),
           ),
         ],
       ),
     );
 
     if (confirmed == true) {
+      if (!mounted) return;
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       final settingsProvider =
           Provider.of<SettingsProvider>(context, listen: false);
@@ -482,7 +493,8 @@ class _SettingsPageState extends State<SettingsPage> {
         await settingsProvider.resetToDefaults(authProvider.currentUser!.id);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Settings reset to default')),
+            SnackBar(
+                content: Text(AppLocalizations.of(context)!.settingsReset)),
           );
         }
       }
@@ -506,11 +518,11 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 // Appearance Settings
                 _SettingsSection(
-                  title: 'Appearance', // Consider adding to l10n
+                  title: l10n.appearance, // Consider adding to l10n
                   children: [
                     _SettingsTile(
                       icon: Icons.palette,
-                      title: 'Theme', // Consider adding to l10n
+                      title: l10n.theme, // Consider adding to l10n
                       subtitle: themeNotifier.getThemeName(),
                       onTap: () => _showThemeDialog(context),
                     ),
@@ -524,11 +536,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 // App Settings
                 _SettingsSection(
-                  title: 'App Settings', // Consider adding to l10n
+                  title: l10n.appSettings, // Consider adding to l10n
                   children: [
                     _SettingsTile(
                       icon: Icons.notifications,
-                      title: 'Notifications', // Consider adding to l10n
+                      title: l10n.notifications, // Consider adding to l10n
                       subtitle: settingsProvider
                                   .settings?.hasAnyNotificationsEnabled ==
                               true
@@ -538,7 +550,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _SettingsTile(
                       icon: Icons.straighten,
-                      title: 'Units & Format', // Consider adding to l10n
+                      title: l10n.unitsAndFormat, // Consider adding to l10n
                       subtitle:
                           '${settingsProvider.settings?.temperatureUnit.toUpperCase()}, '
                           '${settingsProvider.settings?.distanceUnit == 'metric' ? 'km' : 'mi'}, '
@@ -547,15 +559,15 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _SettingsTile(
                       icon: Icons.security,
-                      title: 'Privacy & Data', // Consider adding to l10n
-                      subtitle: 'Control your privacy settings',
+                      title: l10n.privacyAndData, // Consider adding to l10n
+                      subtitle: l10n.privacyAndDataSubtitle,
                       onTap: () => _showPrivacySettings(context),
                     ),
                   ],
                 ),
                 // Support
                 _SettingsSection(
-                  title: 'Support', // Consider adding to l10n
+                  title: l10n.support, // Consider adding to l10n
                   children: [
                     _SettingsTile(
                       icon: Icons.help,
@@ -564,19 +576,19 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _SettingsTile(
                       icon: Icons.bug_report,
-                      title: 'Report a Bug', // Consider adding to l10n
+                      title: l10n.reportBug, // Consider adding to l10n
                       onTap: _sendSupportEmail,
                     ),
                     _SettingsTile(
                       icon: Icons.star,
-                      title: 'Rate the App', // Consider adding to l10n
+                      title: l10n.rateApp, // Consider adding to l10n
                       onTap: () {
                         // Open app store for rating
                       },
                     ),
                     _SettingsTile(
                       icon: Icons.share,
-                      title: 'Share App', // Consider adding to l10n
+                      title: l10n.shareApp, // Consider adding to l10n
                       onTap: () {
                         // Implement share functionality
                       },
@@ -585,24 +597,24 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 // About
                 _SettingsSection(
-                  title: 'About', // Consider adding to l10n
+                  title: l10n.about, // Consider adding to l10n
                   children: [
                     _SettingsTile(
                       icon: Icons.info,
-                      title: 'App Version', // Consider adding to l10n
+                      title: l10n.appVersion, // Consider adding to l10n
                       subtitle: '1.0.0',
                       onTap: () {},
                     ),
                     _SettingsTile(
                       icon: Icons.description,
-                      title: 'Terms of Service', // Consider adding to l10n
+                      title: l10n.termsOfService, // Consider adding to l10n
                       onTap: () {
                         // Open terms of service
                       },
                     ),
                     _SettingsTile(
                       icon: Icons.privacy_tip,
-                      title: 'Privacy Policy', // Consider adding to l10n
+                      title: l10n.privacyPolicy, // Consider adding to l10n
                       onTap: () {
                         // Open privacy policy
                       },
@@ -611,12 +623,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 // Account & Reset
                 _SettingsSection(
-                  title: 'Account', // Consider adding to l10n
+                  title: l10n.account, // Consider adding to l10n
                   children: [
                     _SettingsTile(
                       icon: Icons.restore,
-                      title: 'Reset Settings', // Consider adding to l10n
-                      subtitle: 'Restore all settings to default',
+                      title: l10n.resetSettings, // Consider adding to l10n
+                      subtitle: l10n.resetSettingsSubtitle,
                       onTap: _resetSettingsToDefault,
                     ),
                     _SettingsTile(
@@ -631,10 +643,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _SettingsTile(
                       icon: Icons.delete,
-                      title: 'Delete Account', // Consider adding to l10n
+                      title: l10n.deleteAccount, // Consider adding to l10n
                       titleColor: Colors.red,
                       onTap: () {
-                        _showDeleteAccountDialog(context);
+                        _showDeleteAccountDialog();
                       },
                     ),
                   ],
@@ -644,14 +656,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Future<void> _showDeleteAccountDialog(BuildContext context) async {
+  Future<void> _showDeleteAccountDialog() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Account'),
-        content: const Text(
-          'Are you sure you want to delete your account? '
-          'This action cannot be undone and all your data will be permanently lost.',
+        title: Text(AppLocalizations.of(context)!.deleteAccount),
+        content: Text(
+          AppLocalizations.of(context)!.areYouSureDelete,
         ),
         actions: [
           TextButton(
@@ -668,11 +679,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
 
     if (confirmed == true) {
+      if (!mounted) return;
       // Implement account deletion
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Account deletion feature not implemented yet')),
+          SnackBar(
+              content: Text(
+                  AppLocalizations.of(context)!.accountDeletionNotImplemented)),
         );
       }
     }

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
+// import 'package:geolocator/geolocator.dart'; // Removed
+// import 'package:geocoding/geocoding.dart'; // Removed
+// import 'package:http/http.dart' as http; // Removed
+// import 'dart:convert'; // Removed
 
 import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
+import '../../services/address_service.dart';
 import '../../utils/validators.dart';
 
 class AddAddressPage extends StatefulWidget {
@@ -19,6 +19,8 @@ class AddAddressPage extends StatefulWidget {
 
 class _AddAddressPageState extends State<AddAddressPage> {
   final _formKey = GlobalKey<FormState>();
+  final AddressService _addressService =
+      AddressService(); // Instantiate service
   final TextEditingController _nicknameController = TextEditingController();
   final TextEditingController _streetController = TextEditingController();
   final TextEditingController _apartmentController = TextEditingController();
@@ -34,61 +36,16 @@ class _AddAddressPageState extends State<AddAddressPage> {
     setState(() => _isLocationLoading = true);
 
     try {
-      // 1. Check permissions
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) {
-          throw Exception('Location permissions are denied');
-        }
-      }
+      final address = await _addressService.getCurrentLocationAddress();
 
-      if (permission == LocationPermission.deniedForever) {
-        throw Exception(
-            'Location permissions are permanently denied, we cannot request permissions.');
-      }
-
-      // 2. Get current position
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+      _fillAddressFields(
+        street: address.street,
+        city: address.city,
+        state: address.state,
+        country: address.country,
+        zipCode: address.zipCode,
       );
-
-      // 3. Get address from coordinates
-      // On Web, use OpenStreetMap (Nominatim) as fallback if Google API fails or is not configured
-      if (kIsWeb) {
-        try {
-          await _getAddressFromNominatim(position.latitude, position.longitude);
-          return; // Exit if successful
         } catch (e) {
-          debugPrint('Nominatim failed: $e');
-          // Fallback to geocoding package if Nominatim fails
-        }
-      }
-
-      final placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-
-      if (placemarks.isNotEmpty) {
-        final place = placemarks.first;
-        // Prioritize subLocality (e.g. district/town) over locality (city) if available and distinct
-        String city = place.locality ?? '';
-        if (place.subLocality != null &&
-            place.subLocality!.isNotEmpty &&
-            place.subLocality != city) {
-          city = place.subLocality!;
-        }
-
-        _fillAddressFields(
-          street: place.street,
-          city: city,
-          state: place.administrativeArea,
-          country: place.country,
-          zipCode: place.postalCode,
-        );
-      }
-    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -102,40 +59,6 @@ class _AddAddressPageState extends State<AddAddressPage> {
         setState(() => _isLocationLoading = false);
       }
     }
-  }
-
-  Future<void> _getAddressFromNominatim(double lat, double lon) async {
-    final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/reverse?format=json&lat=$lat&lon=$lon&zoom=18&addressdetails=1');
-
-    final response = await http.get(
-      url,
-      headers: {'User-Agent': 'SmartHomeAutomationApp/1.0'},
-    );
-
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      debugPrint('Nominatim response: $data');
-      final address = data['address'];
-
-      if (address != null) {
-        _fillAddressFields(
-          street: address['road'] ??
-              address['pedestrian'] ??
-              address['house_number'],
-          city: address['town'] ??
-              address['village'] ??
-              address['city'] ??
-              address['suburb'] ??
-              address['neighbourhood'],
-          state: address['state'],
-          country: address['country'],
-          zipCode: address['postcode'],
-        );
-        return;
-      }
-    }
-    throw Exception('Failed to fetch address from OpenStreetMap');
   }
 
   void _fillAddressFields({

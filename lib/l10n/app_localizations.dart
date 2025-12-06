@@ -114,7 +114,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Welcome back, {name}'**
-  String welcomeBack(Object name);
+  String welcomeBack(String name);
 
   /// No description provided for @login.
   ///
@@ -426,7 +426,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{field} is required'**
-  String requiredField(Object field);
+  String requiredField(String field);
 
   /// No description provided for @invalidEmail.
   ///
@@ -463,6 +463,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No user found with this email'**
   String get noUserFound;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Settings'**
+  String get notificationSettings;
+
+  /// No description provided for @pushNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Notifications'**
+  String get pushNotifications;
+
+  /// No description provided for @pushNotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive push notifications on your device'**
+  String get pushNotificationsSubtitle;
+
+  /// No description provided for @emailNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Notifications'**
+  String get emailNotifications;
+
+  /// No description provided for @emailNotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive notifications via email'**
+  String get emailNotificationsSubtitle;
+
+  /// No description provided for @smsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS Notifications'**
+  String get smsNotifications;
+
+  /// No description provided for @smsNotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive notifications via SMS'**
+  String get smsNotificationsSubtitle;
+
+  /// No description provided for @unitPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Preferences'**
+  String get unitPreferences;
+
+  /// No description provided for @temperatureUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature Unit'**
+  String get temperatureUnit;
+
+  /// No description provided for @celsius.
+  ///
+  /// In en, this message translates to:
+  /// **'Celsius'**
+  String get celsius;
+
+  /// No description provided for @fahrenheit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fahrenheit'**
+  String get fahrenheit;
+
+  /// No description provided for @distanceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance Unit'**
+  String get distanceUnit;
+
+  /// No description provided for @metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric'**
+  String get metric;
+
+  /// No description provided for @imperial.
+  ///
+  /// In en, this message translates to:
+  /// **'Imperial'**
+  String get imperial;
+
+  /// No description provided for @timeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Format'**
+  String get timeFormat;
+
+  /// No description provided for @dateFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Format'**
+  String get dateFormat;
+
+  /// No description provided for @privacySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Settings'**
+  String get privacySettings;
+
+  /// No description provided for @dataUsageTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Usage Tracking'**
+  String get dataUsageTracking;
+
+  /// No description provided for @dataUsageTrackingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve the app by sharing usage data'**
+  String get dataUsageTrackingSubtitle;
+
+  /// No description provided for @crashReporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash Reporting'**
+  String get crashReporting;
+
+  /// No description provided for @analytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get analytics;
+
+  /// No description provided for @analyticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help us understand how you use the app'**
+  String get analyticsSubtitle;
+
+  /// No description provided for @locationServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Services'**
+  String get locationServices;
+
+  /// No description provided for @locationServicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the app to access your location'**
+  String get locationServicesSubtitle;
+
+  /// No description provided for @selectTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Theme'**
+  String get selectTheme;
+
+  /// No description provided for @systemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get systemDefault;
+
+  /// No description provided for @lightTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Theme'**
+  String get lightTheme;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Theme'**
+  String get darkTheme;
+
+  /// No description provided for @resetSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Settings'**
+  String get resetSettings;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @settingsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings reset to default'**
+  String get settingsReset;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get deleteAccount;
+
+  /// No description provided for @accountDeletionNotImplemented.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion feature not implemented yet'**
+  String get accountDeletionNotImplemented;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @couldNotLaunchEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not launch email app'**
+  String get couldNotLaunchEmail;
+
+  /// No description provided for @failedToChangeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change language: {error}'**
+  String failedToChangeLanguage(Object error);
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @french.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get french;
+
+  /// No description provided for @spanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get spanish;
+
+  /// No description provided for @arabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get arabic;
+
+  /// No description provided for @german.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get german;
+
+  /// No description provided for @languageChangedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Language changed to {language}'**
+  String languageChangedTo(String language);
+
+  /// No description provided for @errorChangingPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Error changing password: {error}'**
+  String errorChangingPassword(Object error);
+
+  /// No description provided for @crashReportingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically report crashes to help fix issues'**
+  String get crashReportingSubtitle;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @appSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App Settings'**
+  String get appSettings;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @unitsAndFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Units & Format'**
+  String get unitsAndFormat;
+
+  /// No description provided for @privacyAndData.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Data'**
+  String get privacyAndData;
+
+  /// No description provided for @privacyAndDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control your privacy settings'**
+  String get privacyAndDataSubtitle;
+
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support;
+
+  /// No description provided for @reportBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a Bug'**
+  String get reportBug;
+
+  /// No description provided for @rateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the App'**
+  String get rateApp;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share App'**
+  String get shareApp;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version'**
+  String get appVersion;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsOfService;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @resetSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore all settings to default'**
+  String get resetSettingsSubtitle;
+
+  /// No description provided for @areYouSureReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to reset all settings to their default values? This action cannot be undone.'**
+  String get areYouSureReset;
+
+  /// No description provided for @areYouSureDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently lost.'**
+  String get areYouSureDelete;
+
+  /// No description provided for @unknownCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Country'**
+  String get unknownCountry;
 }
 
 class _AppLocalizationsDelegate

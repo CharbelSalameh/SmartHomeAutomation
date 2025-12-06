@@ -1,4 +1,5 @@
 {
+  "@@locale": "en",
   "appTitle": "Smart Home Automation",
   "welcome": "Welcome",
   "welcomeBack": "Welcome back, {name}",
@@ -59,5 +60,104 @@
   "passwordsDontMatch": "Passwords don't match",
   "usernameExists": "Username already exists",
   "invalidCredentials": "Invalid credentials",
-  "noUserFound": "No user found with this email"
+  "noUserFound": "No user found with this email",
+  "notificationSettings": "Notification Settings",
+  "pushNotifications": "Push Notifications",
+  "pushNotificationsSubtitle": "Receive push notifications on your device",
+  "emailNotifications": "Email Notifications",
+  "emailNotificationsSubtitle": "Receive notifications via email",
+  "smsNotifications": "SMS Notifications",
+  "smsNotificationsSubtitle": "Receive notifications via SMS",
+  "unitPreferences": "Unit Preferences",
+  "temperatureUnit": "Temperature Unit",
+  "celsius": "Celsius",
+  "fahrenheit": "Fahrenheit",
+  "distanceUnit": "Distance Unit",
+  "metric": "Metric",
+  "imperial": "Imperial",
+  "timeFormat": "Time Format",
+  "dateFormat": "Date Format",
+  "privacySettings": "Privacy Settings",
+  "dataUsageTracking": "Data Usage Tracking",
+  "dataUsageTrackingSubtitle": "Help improve the app by sharing usage data",
+  "crashReporting": "Crash Reporting",
+  "analytics": "Analytics",
+  "analyticsSubtitle": "Help us understand how you use the app",
+  "locationServices": "Location Services",
+  "locationServicesSubtitle": "Allow the app to access your location",
+  "selectTheme": "Select Theme",
+  "systemDefault": "System Default",
+  "lightTheme": "Light Theme",
+  "darkTheme": "Dark Theme",
+  "resetSettings": "Reset Settings",
+  "reset": "Reset",
+  "settingsReset": "Settings reset to default",
+  "deleteAccount": "Delete Account",
+  "accountDeletionNotImplemented": "Account deletion feature not implemented yet",
+  "confirm": "Confirm",
+  "couldNotLaunchEmail": "Could not launch email app",
+  "failedToChangeLanguage": "Failed to change language: {error}",
+  "english": "English",
+  "french": "French",
+  "spanish": "Spanish",
+  "arabic": "Arabic",
+  "german": "German",
+  "languageChangedTo": "Language changed to {language}",
+  "errorChangingPassword": "Error changing password: {error}",
+  "crashReportingSubtitle": "Automatically report crashes to help fix issues",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "appSettings": "App Settings",
+  "notifications": "Notifications",
+  "unitsAndFormat": "Units & Format",
+  "privacyAndData": "Privacy & Data",
+  "privacyAndDataSubtitle": "Control your privacy settings",
+  "support": "Support",
+  "reportBug": "Report a Bug",
+  "rateApp": "Rate the App",
+  "shareApp": "Share App",
+  "about": "About",
+  "appVersion": "App Version",
+  "termsOfService": "Terms of Service",
+  "privacyPolicy": "Privacy Policy",
+  "account": "Account",
+  "resetSettingsSubtitle": "Restore all settings to default",
+  "areYouSureReset": "Are you sure you want to reset all settings to their default values? This action cannot be undone.",
+  "areYouSureDelete": "Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently lost.",
+  "unknownCountry": "Unknown Country",
+  "@welcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@requiredField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@failedToChangeLanguage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "@languageChangedTo": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorChangingPassword": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  }
 }

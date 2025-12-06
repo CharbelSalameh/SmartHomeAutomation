@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcome => 'Welcome';
 
   @override
-  String welcomeBack(Object name) {
+  String welcomeBack(String name) {
     return 'Welcome back, $name';
   }
 
@@ -173,7 +173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Please try again';
 
   @override
-  String requiredField(Object field) {
+  String requiredField(String field) {
     return '$field is required';
   }
 
@@ -194,4 +194,209 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noUserFound => 'No user found with this email';
+
+  @override
+  String get notificationSettings => 'Notification Settings';
+
+  @override
+  String get pushNotifications => 'Push Notifications';
+
+  @override
+  String get pushNotificationsSubtitle =>
+      'Receive push notifications on your device';
+
+  @override
+  String get emailNotifications => 'Email Notifications';
+
+  @override
+  String get emailNotificationsSubtitle => 'Receive notifications via email';
+
+  @override
+  String get smsNotifications => 'SMS Notifications';
+
+  @override
+  String get smsNotificationsSubtitle => 'Receive notifications via SMS';
+
+  @override
+  String get unitPreferences => 'Unit Preferences';
+
+  @override
+  String get temperatureUnit => 'Temperature Unit';
+
+  @override
+  String get celsius => 'Celsius';
+
+  @override
+  String get fahrenheit => 'Fahrenheit';
+
+  @override
+  String get distanceUnit => 'Distance Unit';
+
+  @override
+  String get metric => 'Metric';
+
+  @override
+  String get imperial => 'Imperial';
+
+  @override
+  String get timeFormat => 'Time Format';
+
+  @override
+  String get dateFormat => 'Date Format';
+
+  @override
+  String get privacySettings => 'Privacy Settings';
+
+  @override
+  String get dataUsageTracking => 'Data Usage Tracking';
+
+  @override
+  String get dataUsageTrackingSubtitle =>
+      'Help improve the app by sharing usage data';
+
+  @override
+  String get crashReporting => 'Crash Reporting';
+
+  @override
+  String get analytics => 'Analytics';
+
+  @override
+  String get analyticsSubtitle => 'Help us understand how you use the app';
+
+  @override
+  String get locationServices => 'Location Services';
+
+  @override
+  String get locationServicesSubtitle =>
+      'Allow the app to access your location';
+
+  @override
+  String get selectTheme => 'Select Theme';
+
+  @override
+  String get systemDefault => 'System Default';
+
+  @override
+  String get lightTheme => 'Light Theme';
+
+  @override
+  String get darkTheme => 'Dark Theme';
+
+  @override
+  String get resetSettings => 'Reset Settings';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get settingsReset => 'Settings reset to default';
+
+  @override
+  String get deleteAccount => 'Delete Account';
+
+  @override
+  String get accountDeletionNotImplemented =>
+      'Account deletion feature not implemented yet';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get couldNotLaunchEmail => 'Could not launch email app';
+
+  @override
+  String failedToChangeLanguage(Object error) {
+    return 'Failed to change language: $error';
+  }
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get french => 'French';
+
+  @override
+  String get spanish => 'Spanish';
+
+  @override
+  String get arabic => 'Arabic';
+
+  @override
+  String get german => 'German';
+
+  @override
+  String languageChangedTo(String language) {
+    return 'Language changed to $language';
+  }
+
+  @override
+  String errorChangingPassword(Object error) {
+    return 'Error changing password: $error';
+  }
+
+  @override
+  String get crashReportingSubtitle =>
+      'Automatically report crashes to help fix issues';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get appSettings => 'App Settings';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get unitsAndFormat => 'Units & Format';
+
+  @override
+  String get privacyAndData => 'Privacy & Data';
+
+  @override
+  String get privacyAndDataSubtitle => 'Control your privacy settings';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get reportBug => 'Report a Bug';
+
+  @override
+  String get rateApp => 'Rate the App';
+
+  @override
+  String get shareApp => 'Share App';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get appVersion => 'App Version';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get resetSettingsSubtitle => 'Restore all settings to default';
+
+  @override
+  String get areYouSureReset =>
+      'Are you sure you want to reset all settings to their default values? This action cannot be undone.';
+
+  @override
+  String get areYouSureDelete =>
+      'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently lost.';
+
+  @override
+  String get unknownCountry => 'Unknown Country';
 }

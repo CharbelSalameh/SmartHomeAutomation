@@ -118,9 +118,12 @@ class _AddDevicePageState extends State<AddDevicePage> {
           Provider.of<FirestoreService>(context, listen: false);
       await firestoreService.addDevice(currentUser.id, device);
 
+      if (!mounted) return;
+
       Helpers.showSnackBar(context, 'Device added successfully!');
       Navigator.pop(context);
     } catch (e) {
+      if (!mounted) return;
       Helpers.showSnackBar(context, 'Error adding device: $e', isError: true);
     } finally {
       setState(() => _isLoading = false);
@@ -185,18 +188,6 @@ class _AddDevicePageState extends State<AddDevicePage> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              Text(
-                'Configure your smart device',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withOpacity(0.7),
-                    ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-
               // Device Name
               TextFormField(
                 controller: _nameController,
@@ -232,7 +223,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: _selectedAddressId,
+                  initialValue: _selectedAddressId,
                   items: Provider.of<AuthProvider>(context)
                       .currentUser!
                       .addresses
@@ -266,7 +257,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _selectedRoom,
+                initialValue: _selectedRoom,
                 items: RoomType.predefinedRooms.map((room) {
                   return DropdownMenuItem(
                     value: room,
@@ -316,7 +307,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _selectedDeviceType,
+                initialValue: _selectedDeviceType,
                 items: DeviceType.predefinedTypes.map((type) {
                   final iconData = DeviceType.deviceIcons[type];
                   return DropdownMenuItem(

@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import '../../providers/user_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/firestore_service.dart';
 import '../../models/user_model.dart';
 import '../../widgets/phone_number_field.dart';
 import '../../utils/validators.dart';
@@ -83,6 +84,8 @@ class _ProfilePageState extends State<ProfilePage> {
         imageQuality: 80,
       );
 
+      if (!mounted) return;
+
       if (image != null) {
         setState(() {
           _profileImage = image;
@@ -91,6 +94,7 @@ class _ProfilePageState extends State<ProfilePage> {
         final userProvider = Provider.of<UserProvider>(context, listen: false);
 
         await userProvider.updateProfilePicture(image);
+        if (!mounted) return;
 
         // Clear the local image since it's now uploaded
         setState(() {
@@ -125,6 +129,8 @@ class _ProfilePageState extends State<ProfilePage> {
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
     );
+
+    if (!mounted) return;
 
     if (picked != null && picked != _selectedDate) {
       setState(() {
@@ -163,6 +169,17 @@ class _ProfilePageState extends State<ProfilePage> {
       );
 
       await userProvider.updateProfile(updatedUser);
+
+      // Send notification
+      final firestoreService =
+          Provider.of<FirestoreService>(context, listen: false);
+      await firestoreService.addNotification(
+        currentUser.id,
+        'Profile Updated',
+        'Your profile information has been successfully updated.',
+      );
+
+      if (!mounted) return;
 
       setState(() {
         _isEditing = false;
@@ -514,6 +531,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                       await userProvider
                                           .setCurrentAddress(addressId);
                                       if (mounted) {
+                                        // ignore: use_build_context_synchronously
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
@@ -526,6 +544,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                       }
                                     } catch (e) {
                                       if (mounted) {
+                                        // ignore: use_build_context_synchronously
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
@@ -588,7 +607,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton.icon(
-                            onPressed: () => _showDeleteConfirmation(context),
+                            onPressed: () => _showDeleteConfirmation(),
                             icon: const Icon(Icons.delete_forever,
                                 color: Colors.white),
                             label: const Text('Delete Account'),
@@ -607,7 +626,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Future<void> _showDeleteConfirmation(BuildContext context) async {
+  Future<void> _showDeleteConfirmation() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -629,7 +648,10 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
     );
 
-    if (confirmed == true && mounted) {
+    if (confirmed != true) return;
+    if (!mounted) return;
+
+    if (true) {
       try {
         final authProvider = Provider.of<AuthProvider>(context, listen: false);
         await authProvider.deleteAccount();

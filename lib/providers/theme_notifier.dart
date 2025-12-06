@@ -132,7 +132,6 @@ class ThemeNotifier with ChangeNotifier {
       colorScheme: const ColorScheme.light(
         primary: Colors.deepPurple,
         secondary: Colors.amber,
-        background: Color(0xFFF8F9FA),
         surface: Colors.white,
         onSurface: Color(0xFF212529),
       ),
@@ -211,7 +210,6 @@ class ThemeNotifier with ChangeNotifier {
       colorScheme: const ColorScheme.dark(
         primary: Colors.deepPurple,
         secondary: Colors.amber,
-        background: Color(0xFF121212),
         surface: Color(0xFF1E1E1E),
         onSurface: Colors.white,
       ),
