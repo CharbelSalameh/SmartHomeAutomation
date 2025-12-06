@@ -79,15 +79,16 @@ namespace backend.Workers
                    var snapshot = await _firestoreService.GetAllDevices(); // Need to implement this in FirestoreService
                    foreach (var docData in snapshot)
                    {
-                        // Check if AC and Active
-                        if (docData.TryGetValue("deviceType", out object? typeObj) && typeObj?.ToString() == "Air Conditioner" &&
-                            docData.TryGetValue("isActive", out object? activeObj) && activeObj is bool isActive && isActive)
+                     // Check if AC (process both active and inactive to allow temperature drift)
+                        if (docData.TryGetValue("deviceType", out object? typeObj) && typeObj?.ToString() == "Air Conditioner")
                         {
+                            // Get isActive status
+                            bool isActive = docData.TryGetValue("isActive", out object? activeObj) && activeObj is bool active && active;
                             var settings = docData.ContainsKey("settings") ? docData["settings"] as Dictionary<string, object> : new Dictionary<string, object>();
                             if (settings == null) continue;
 
                             double targetTemp = settings.ContainsKey("targetTemp") ? Convert.ToDouble(settings["targetTemp"]) : 24.0;
-                            double currentTemp = settings.ContainsKey("currentTemp") ? Convert.ToDouble(settings["currentTemp"]) : targetTemp;
+                            double currentTemp = settings.ContainsKey("currentTemp") ? Convert.ToDouble(settings["currentTemp"]) : 22.0;
                             double outsideTemp = _currentOutsideTemp; // Use simulated outside temperature
                             string mode = settings.ContainsKey("mode") ? settings["mode"].ToString() ?? "cooling" : "cooling";
                             string originalMode = mode;
@@ -116,26 +117,68 @@ namespace backend.Workers
 
                             bool isCooling = mode == "cooling" || (mode == "auto" && outsideTemp > 22);
                             bool isHeating = mode == "heating" || (mode == "auto" && outsideTemp <= 22);
+                            string deviceName = docData.ContainsKey("name") ? docData["name"].ToString() : "Unknown AC";
 
-                            // Logic: Move towards target if Active, otherwise drift to Outside Temp
-                            double effectiveTarget = isActive ? targetTemp : outsideTemp;
-                            
-                            // If inactive, drift is slower
-                            if (!isActive) step = 0.1 + noise;
-
-                            if (Math.Abs(currentTemp - effectiveTarget) > 0.1)
+                            // If AC is OFF or target reached in auto mode, drift toward outside temperature
+                            if (!isActive || (mode == "auto" && Math.Abs(currentTemp - targetTemp) < 0.5))
                             {
-                                if (currentTemp > effectiveTarget)
+                                // Drift slowly toward outside temperature
+                                double driftStep = 0.1 + (noise * 0.5);
+                                if (Math.Abs(currentTemp - outsideTemp) > 0.1)
                                 {
-                                    currentTemp -= step; 
-                                    if (currentTemp < effectiveTarget) currentTemp = effectiveTarget;
+                                    if (currentTemp > outsideTemp)
+                                    {
+                                        currentTemp -= driftStep;
+                                        if (currentTemp < outsideTemp) currentTemp = outsideTemp;
+                                    }
+                                    else
+                                    {
+                                        currentTemp += driftStep;
+                                        if (currentTemp > outsideTemp) currentTemp = outsideTemp;
+                                    }
                                     changed = true;
+                                    _logger.LogInformation($"[AC Drift] {deviceName}: {currentTemp:F1}°C → Outside {outsideTemp:F1}°C (Active: {isActive})");
                                 }
-                                else if (currentTemp < effectiveTarget)
+                            }
+                            // AC is ON and actively heating/cooling
+                            else if (isActive)
+                            {
+                                // Mode-specific temperature behavior
+                                if (isCooling && currentTemp > targetTemp)
                                 {
-                                    currentTemp += step;
-                                    if (currentTemp > effectiveTarget) currentTemp = effectiveTarget;
+                                    // Cooling mode: only decrease temperature toward target
+                                    currentTemp -= step;
+                                    if (currentTemp < targetTemp) currentTemp = targetTemp;
                                     changed = true;
+                                    _logger.LogInformation($"[AC Cooling] {deviceName}: {currentTemp:F1}°C → {targetTemp:F1}°C");
+                                }
+                                else if (isHeating && currentTemp < targetTemp)
+                                {
+                                    // Heating mode: only increase temperature toward target
+                                    currentTemp += step;
+                                    if (currentTemp > targetTemp) currentTemp = targetTemp;
+                                    changed = true;
+                                    _logger.LogInformation($"[AC Heating] {deviceName}: {currentTemp:F1}°C → {targetTemp:F1}°C");
+                                }
+                                else if (mode == "fan")
+                                {
+                                    // Fan mode: drift toward outside temperature
+                                    double driftStep = 0.1 + (noise * 0.5);
+                                    if (Math.Abs(currentTemp - outsideTemp) > 0.1)
+                                    {
+                                        if (currentTemp > outsideTemp)
+                                        {
+                                            currentTemp -= driftStep;
+                                            if (currentTemp < outsideTemp) currentTemp = outsideTemp;
+                                        }
+                                        else
+                                        {
+                                            currentTemp += driftStep;
+                                            if (currentTemp > outsideTemp) currentTemp = outsideTemp;
+                                        }
+                                        changed = true;
+                                        _logger.LogInformation($"[AC Fan] {deviceName}: {currentTemp:F1}°C → Outside {outsideTemp:F1}°C");
+                                    }
                                 }
                             }
 
@@ -158,8 +201,9 @@ namespace backend.Workers
                                         if (segments.Length >= 2 && segments[0] == "users")
                                         {
                                             string userId = segments[1];
-                                            await _firestoreService.AddNotification(userId, "AC Target Reached", $"Your AC '${docData["name"]}' has reached the target temperature of {targetTemp:F1}°C.");
-                                            _logger.LogInformation($"[Notification] Sent for {docData["name"]}");
+                                            string notifDeviceName = docData.ContainsKey("name") ? docData["name"].ToString() : "Unknown AC";
+                                            await _firestoreService.AddNotification(userId, "AC Target Reached", $"Your AC '{notifDeviceName}' has reached the target temperature of {targetTemp:F1}°C.");
+                                            _logger.LogInformation($"[Notification] Sent for {notifDeviceName}");
                                         }
                                     }
                                     
@@ -190,8 +234,17 @@ namespace backend.Workers
                                 object pathObj;
                                 if (docData.TryGetValue("path", out pathObj))
                                 {
-                                     await _firestoreService.UpdateDeviceSettings(pathObj.ToString(), settings);
-                                     _logger.LogInformation($"[Simulation] AC {docData["id"]} physics: {currentTemp:F1}°C -> {effectiveTarget:F1}°C (Active: {isActive})");
+                                     string devicePath = pathObj.ToString();
+                                     // Validate path has even number of segments (collection/doc/collection/doc/...)
+                                     int segmentCount = devicePath.Split('/').Length;
+                                     if (segmentCount % 2 == 0)
+                                     {
+                                         await _firestoreService.UpdateDeviceSettings(devicePath, settings);
+                                     }
+                                     else
+                                     {
+                                         _logger.LogWarning($"[Simulation] Invalid path format: {devicePath} (segments: {segmentCount})");
+                                     }
                                 }
                             }
                         }

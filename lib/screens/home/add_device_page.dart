@@ -82,15 +82,35 @@ class _AddDevicePageState extends State<AddDevicePage> {
         throw Exception('No user logged in');
       }
 
+      final deviceType = _showCustomDeviceTypeInput
+          ? _customDeviceTypeController.text.trim()
+          : _selectedDeviceType;
+
+      final Map<String, dynamic> settings = {
+        'notificationsEnabled': true,
+        'autoOff': false,
+        'schedule': null,
+      };
+
+      // Initialize AC specific settings
+      if (deviceType == 'Air Conditioner') {
+        settings.addAll({
+          'targetTemp': 24.0,
+          'currentTemp': 22.0, // Default room temperature
+          'mode': 'cooling',
+          'fanSpeed': 'auto',
+          'targetReached': false,
+          'outsideTemp': 25.0, // Default outside temp until synced
+        });
+      }
+
       final device = Device(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         room: _showCustomRoomInput
             ? _customRoomController.text.trim()
             : _selectedRoom,
-        deviceType: _showCustomDeviceTypeInput
-            ? _customDeviceTypeController.text.trim()
-            : _selectedDeviceType,
+        deviceType: deviceType,
         userId: currentUser.id,
         addressId: _selectedAddressId,
         isActive: _isActive,
@@ -107,11 +127,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
         updatedAt: DateTime.now(),
         isCustomRoom: _showCustomRoomInput,
         isCustomDeviceType: _showCustomDeviceTypeInput,
-        settings: {
-          'notificationsEnabled': true,
-          'autoOff': false,
-          'schedule': null,
-        },
+        settings: settings,
       );
 
       final firestoreService =

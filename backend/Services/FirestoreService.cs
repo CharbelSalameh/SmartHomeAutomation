@@ -23,12 +23,13 @@ namespace backend.Services
             try
             {
                 // This assumes GOOGLE_APPLICATION_CREDENTIALS is set OR serviceAccountKey.json is in the root
-                // For a local run without EV set, we might need to explicitly load it if it exists
-                // string path = "serviceAccountKey.json";
-                // System.Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", path);
-                
-                // If the user hasn't provided the key, this will throw/fail at runtime.
-                // We'll let it try default credentials or fail gracefully.
+                // For a local run without EV set, we explicitly load it if it exists
+                string path = "serviceAccountKey.json";
+                if (System.IO.File.Exists(path))
+                {
+                    System.Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", path);
+                    _logger.LogInformation("Using service account key: {path}", path);
+                }
                 
                 _firestoreDb = FirestoreDb.Create(_projectId);
                 _logger.LogInformation("Firestore initialized for project: {id}", _projectId);
@@ -74,7 +75,15 @@ namespace backend.Services
             {
                 var data = doc.ToDictionary();
                 data["id"] = doc.Id;
-                data["path"] = doc.Reference.Path;
+                // Extract relative path by removing the "projects/.../databases/.../documents/" prefix
+                string fullPath = doc.Reference.Path;
+                string relativePath = fullPath;
+                int documentsIndex = fullPath.IndexOf("/documents/");
+                if (documentsIndex >= 0)
+                {
+                    relativePath = fullPath.Substring(documentsIndex + "/documents/".Length);
+                }
+                data["path"] = relativePath;
                 list.Add(data);
             }
             return list;
