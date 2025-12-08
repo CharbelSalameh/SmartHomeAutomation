@@ -6,11 +6,13 @@ import '../models/user_model.dart';
 import '../services/firestore_service.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/storage_service.dart';
+import '../services/shared_preferences_service.dart';
 
 class AuthProvider with ChangeNotifier {
   final FirebaseAuthService _authService;
   final FirestoreService _firestoreService;
   final StorageService _storageService;
+  final SharedPreferencesService _sharedPreferencesService;
 
   AppUser? _currentUser;
   bool _isLoading = false;
@@ -20,13 +22,15 @@ class AuthProvider with ChangeNotifier {
     this._authService,
     this._firestoreService,
     this._storageService,
+    this._sharedPreferencesService,
   );
 
   AppUser? get currentUser => _currentUser;
   bool get isLoading => _isLoading;
   bool get isLoggedIn => _currentUser != null;
 
-  Future<bool> login(String email, String password) async {
+  Future<bool> login(String email, String password,
+      {bool rememberMe = false}) async {
     _setLoading(true);
     try {
       final user =
@@ -35,6 +39,7 @@ class AuthProvider with ChangeNotifier {
         // Use email as document ID
         final userData = await _firestoreService.getUserByEmail(email);
         _currentUser = userData;
+        await _sharedPreferencesService.setRememberMePreference(rememberMe);
         notifyListeners();
         return true;
       }
@@ -70,6 +75,7 @@ class AuthProvider with ChangeNotifier {
         }
 
         _currentUser = userData;
+        await _sharedPreferencesService.setRememberMePreference(true);
         notifyListeners();
         return true;
       }
@@ -150,7 +156,14 @@ class AuthProvider with ChangeNotifier {
 
       final email = _currentUser!.email;
 
-      // 1. Delete Firestore data
+      // 1. Delete Firestore data and Storage
+      try {
+        await _storageService.deleteProfilePicture(email);
+      } catch (e) {
+        // Continue event if image doesn't exist or fails to delete
+        debugPrint('Failed to delete profile picture: $e');
+      }
+
       await _firestoreService.deleteUser(email);
 
       // 2. Delete Firebase Auth user
@@ -169,6 +182,17 @@ class AuthProvider with ChangeNotifier {
   Future<void> restoreSession() async {
     _setLoading(true);
     try {
+      // Check remember me preference first
+      final rememberMe =
+          await _sharedPreferencesService.getRememberMePreference();
+      if (!rememberMe) {
+        // If not remember me, sign out from Firebase to clear session
+        await _authService.signOut();
+        _currentUser = null;
+        notifyListeners();
+        return;
+      }
+
       final user = _authService.currentUser;
       if (user != null && user.email != null) {
         // Use email to restore session

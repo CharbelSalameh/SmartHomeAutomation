@@ -57,14 +57,16 @@ class _HomePageState extends State<HomePage> {
     _loadDevices();
   }
 
-  Future<void> _toggleDevice(int index) async {
-    final device = devices[index];
+  Future<void> _toggleDevice(Device device) async {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
     final firestoreService =
         Provider.of<FirestoreService>(context, listen: false);
     final userId = userProvider.currentUser?.id;
 
     if (userId == null) return;
+
+    final index = devices.indexWhere((d) => d.id == device.id);
+    if (index == -1) return;
 
     final newState = !device.isActive;
 
@@ -86,14 +88,38 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<void> _deleteDevice(int index) async {
-    final device = devices[index];
+  Future<void> _deleteDevice(Device device) async {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
     final firestoreService =
         Provider.of<FirestoreService>(context, listen: false);
     final userId = userProvider.currentUser?.id;
 
     if (userId == null) return;
+
+    final index = devices.indexWhere((d) => d.id == device.id);
+    if (index == -1) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Device'),
+        content: Text(
+            'Are you sure you want to delete "${device.name}"? This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
 
     setState(() {
       devices.removeAt(index);
@@ -432,12 +458,22 @@ class _HomePageState extends State<HomePage> {
                   ?.withValues(alpha: 0.8),
             ),
           ),
-          trailing: Switch(
-            value: device.isActive,
-            onChanged: (_) => _toggleDevice(index),
-            activeThumbColor: color,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                onPressed: () => _deleteDevice(device),
+                tooltip: 'Delete Device',
+              ),
+              Switch(
+                value: device.isActive,
+                onChanged: (_) => _toggleDevice(device),
+                activeThumbColor: color,
+              ),
+            ],
           ),
-          onLongPress: () => _deleteDevice(index),
+          onLongPress: () => _deleteDevice(device),
         ),
       ),
     );

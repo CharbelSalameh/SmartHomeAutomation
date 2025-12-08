@@ -371,6 +371,12 @@ class _DeviceCard extends StatelessWidget {
               value: device.isActive,
               onChanged: (value) => _toggleDeviceStatus(context),
             ),
+            // Delete Button
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.grey),
+              onPressed: () => _deleteDevice(context),
+              tooltip: 'Delete Device',
+            ),
           ],
         ),
         onTap: () => _showDeviceDetails(context),

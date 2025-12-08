@@ -15,7 +15,7 @@ class FirestoreService {
   // Collections
   CollectionReference get usersCollection => _firestore.collection('users');
   CollectionReference get settingsCollection =>
-      _firestore.collection('settings');
+      _firestore.collection('user_settings');
 
   // Subcollections
   CollectionReference getUserDevicesCollection(String userId) =>
@@ -138,6 +138,18 @@ class FirestoreService {
       for (final device in devices) {
         await deleteDevice(normalizedEmail, device.id);
       }
+
+      // Delete user's notifications
+      final notificationsSnapshot = await usersCollection
+          .doc(normalizedEmail)
+          .collection('notifications')
+          .get();
+
+      final batch = _firestore.batch();
+      for (final doc in notificationsSnapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
 
       // Delete user's settings
       await settingsCollection.doc(normalizedEmail).delete();

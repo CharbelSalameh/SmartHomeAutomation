@@ -48,6 +48,7 @@ class _LoginPageState extends State<LoginPage> {
       final success = await authProvider.login(
         _emailController.text.trim(),
         _passwordController.text,
+        rememberMe: _rememberMe,
       );
 
       if (!mounted) return;

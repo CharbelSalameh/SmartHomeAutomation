@@ -19,6 +19,7 @@ class SharedPreferencesService {
   static const String _lastLoginKey = 'last_login_time';
   static const String _biometricEnabledKey = 'biometric_enabled';
   static const String _appTourCompletedKey = 'app_tour_completed';
+  static const String _rememberMeKey = 'remember_me';
 
   late SharedPreferences _prefs;
   bool _initialized = false;
@@ -235,6 +236,18 @@ class SharedPreferencesService {
       }
     }
     return null;
+  }
+
+  // ========== REMEMBER ME ==========
+
+  Future<bool> getRememberMePreference() async {
+    await _ensureInitialized();
+    return _prefs.getBool(_rememberMeKey) ?? false;
+  }
+
+  Future<void> setRememberMePreference(bool rememberMe) async {
+    await _ensureInitialized();
+    await _prefs.setBool(_rememberMeKey, rememberMe);
   }
 
   // ========== SECURITY & LOGIN ==========

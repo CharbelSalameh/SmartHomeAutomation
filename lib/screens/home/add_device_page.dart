@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/auth_provider.dart';
+import '../../providers/user_provider.dart';
 import '../../providers/theme_notifier.dart';
 import '../../services/firestore_service.dart';
 import '../../models/device_model.dart';
@@ -42,7 +42,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
     // Initialize selected address if available
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final user =
-          Provider.of<AuthProvider>(context, listen: false).currentUser;
+          Provider.of<UserProvider>(context, listen: false).currentUser;
       if (user != null && user.addresses.isNotEmpty) {
         setState(() {
           _selectedAddressId = user.addresses.first.id;
@@ -75,8 +75,8 @@ class _AddDevicePageState extends State<AddDevicePage> {
     setState(() => _isLoading = true);
 
     try {
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final currentUser = authProvider.currentUser;
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
+      final currentUser = userProvider.currentUser;
 
       if (currentUser == null) {
         throw Exception('No user logged in');
@@ -226,7 +226,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
               const SizedBox(height: 20),
 
               // Address Selection
-              if (Provider.of<AuthProvider>(context)
+              if (Provider.of<UserProvider>(context)
                       .currentUser
                       ?.addresses
                       .isNotEmpty ??
@@ -240,7 +240,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedAddressId,
-                  items: Provider.of<AuthProvider>(context)
+                  items: Provider.of<UserProvider>(context)
                       .currentUser!
                       .addresses
                       .map((address) {

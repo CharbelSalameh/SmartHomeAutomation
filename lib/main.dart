@@ -133,8 +133,8 @@ class MyApp extends StatelessWidget {
           create: (context) => AuthProvider(
             Provider.of<FirebaseAuthService>(context, listen: false),
             Provider.of<FirestoreService>(context, listen: false),
-            Provider.of<StorageService>(context,
-                listen: false), // Remove the incorrect cast
+            Provider.of<StorageService>(context, listen: false),
+            Provider.of<SharedPreferencesService>(context, listen: false),
           ),
         ),
 
