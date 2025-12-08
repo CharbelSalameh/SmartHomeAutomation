@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:http/http.dart' as http;
 import 'dart:typed_data';
 
 import '../../providers/user_provider.dart';
@@ -44,6 +45,7 @@ class _ProfilePageState extends State<ProfilePage> {
     // Load user data after the first frame to ensure providers are ready
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUserData();
+      Provider.of<UserProvider>(context, listen: false).refreshUser();
     });
   }
 
@@ -94,11 +96,42 @@ class _ProfilePageState extends State<ProfilePage> {
         final userProvider = Provider.of<UserProvider>(context, listen: false);
 
         await userProvider.updateProfilePicture(image);
+
+        // Reload user data to get the new URL
+        // We do this to ensure the provider has the latest data including the URL
+        // stored in Firestore, although userProvider.updateProfilePicture should
+        // have updated the local user object too.
+
         if (!mounted) return;
 
-        // Clear the local image since it's now uploaded
+        // Don't clear local image immediately to avoid flicker
+        // But if we want to rely on network image, we should clear it.
+        // The issue is likely that the UI rebuilds before the image URL is ready/cached.
+        // Or updateProfilePicture didn't actually update the currentUser correctly locally.
+
         setState(() {
-          _profileImage = null;
+          // Keep the local image until we confirm we have a URL,
+          // or just let it stay until next full reload.
+          // But typically we want to switch to the remote URL.
+          // Let's reload the data first.
+
+          // Actually, if we clear it here, it flickers if the network image isn't loaded yet.
+          // Better approach: set _profileImage to null ONLY if we are sure the
+          // user.profilePictureUrl is valid and loaded? Hard to know if loaded.
+
+          // A safer bet is to simply NOT clear _profileImage here,
+          // and let _buildProfileAvatar prefer the local image if it exists.
+          // BUT, we want to show the persistent one.
+
+          // Let's modify _buildProfileAvatar to prefer local ONLY if remote is empty.
+          // AND clearing it here causes the flash if remote isn't ready.
+
+          // If I simply remove the setState clearing it, it will show the local image forever
+          // until the page is disposed. That is actually a good user experience for "optimistic UI".
+          // When they come back, it will load from URL.
+
+          // So, I will remove the clearing of _profileImage.
+          // _profileImage = null; // REMOVED
         });
 
         if (mounted) {
@@ -228,46 +261,6 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildProfileAvatar(AppUser user) {
-    // Debug: Print the profile picture URL
-    debugPrint('ProfilePage: Profile Picture URL: ${user.profilePictureUrl}');
-
-    // If we have a URL from Firebase, show it
-    if (user.profilePictureUrl != null && user.profilePictureUrl!.isNotEmpty) {
-      return CircleAvatar(
-        radius: 60,
-        backgroundColor: Colors.grey.shade200,
-        backgroundImage: NetworkImage(user.profilePictureUrl!),
-      );
-    }
-    // If we have a locally selected image, show it
-    else if (_profileImage != null) {
-      return FutureBuilder<Uint8List>(
-        future: _profileImage!.readAsBytes(),
-        builder: (context, snapshot) {
-          if (snapshot.hasData) {
-            return CircleAvatar(
-              radius: 60,
-              backgroundColor: Colors.grey.shade200,
-              backgroundImage: MemoryImage(snapshot.data!),
-            );
-          }
-          return CircleAvatar(
-            radius: 60,
-            backgroundColor: Colors.grey.shade200,
-            child: const CircularProgressIndicator(),
-          );
-        },
-      );
-    }
-    // No image available
-    return CircleAvatar(
-      radius: 60,
-      backgroundColor: Colors.grey.shade200,
-      child: const Icon(Icons.person, size: 50),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final userProvider = Provider.of<UserProvider>(context);
@@ -335,23 +328,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       children: [
                         const SizedBox(height: 20),
                         // Profile Picture
-                        Stack(
-                          children: [
-                            _buildProfileAvatar(user),
-                            if (_isEditing)
-                              Positioned(
-                                bottom: 0,
-                                right: 0,
-                                child: CircleAvatar(
-                                  backgroundColor: Colors.deepPurple,
-                                  child: IconButton(
-                                    icon: const Icon(Icons.camera_alt,
-                                        color: Colors.white),
-                                    onPressed: _pickImage,
-                                  ),
-                                ),
-                              ),
-                          ],
+                        ProfileAvatar(
+                          imageUrl: user.profilePictureUrl,
+                          localImage: _profileImage,
+                          isEditing: _isEditing,
+                          onEdit: _pickImage,
                         ),
                         const SizedBox(height: 20),
                         // Personal Information
@@ -682,5 +663,153 @@ class _ProfilePageState extends State<ProfilePage> {
     _phoneController.dispose();
     _dateOfBirthController.dispose();
     super.dispose();
+  }
+}
+
+class ProfileAvatar extends StatefulWidget {
+  final String? imageUrl;
+  final XFile? localImage;
+  final VoidCallback? onEdit;
+  final bool isEditing;
+
+  const ProfileAvatar({
+    super.key,
+    this.imageUrl,
+    this.localImage,
+    this.onEdit,
+    this.isEditing = false,
+  });
+
+  @override
+  State<ProfileAvatar> createState() => _ProfileAvatarState();
+}
+
+class _ProfileAvatarState extends State<ProfileAvatar> {
+  Uint8List? _cachedImageBytes;
+  bool _isLoading = false;
+  String? _lastUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadImage();
+  }
+
+  @override
+  void didUpdateWidget(ProfileAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.imageUrl != oldWidget.imageUrl ||
+        widget.localImage != oldWidget.localImage) {
+      _loadImage();
+    }
+  }
+
+  Future<void> _loadImage() async {
+    // If local image is present, it takes precedence (optimistic UI)
+    if (widget.localImage != null) {
+      // Local image handling (no need to cache bytes here as FutureBuilder is fast for local file read, but we can)
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
+
+    if (widget.imageUrl == null || widget.imageUrl!.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _cachedImageBytes = null;
+          _isLoading = false;
+        });
+      }
+      return;
+    }
+
+    // Don't re-fetch if URL hasn't changed and we have data
+    if (_lastUrl == widget.imageUrl && _cachedImageBytes != null) {
+      return;
+    }
+
+    if (mounted) setState(() => _isLoading = true);
+
+    try {
+      debugPrint('ProfileAvatar: Fetching image from ${widget.imageUrl}');
+      final response = await http.get(Uri.parse(widget.imageUrl!));
+
+      if (mounted) {
+        setState(() {
+          if (response.statusCode == 200) {
+            _cachedImageBytes = response.bodyBytes;
+            _lastUrl = widget.imageUrl;
+          } else {
+            debugPrint('ProfileAvatar: Failed to load ${response.statusCode}');
+            // Keep previous image if any, or null
+          }
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('ProfileAvatar: Error fetching image: $e');
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ImageProvider? imageProvider;
+
+    if (widget.localImage != null) {
+      // We can use FutureBuilder for local file read, but better to just use FileImage if it wasn't web.
+      // For web XFile, readAsBytes is safer.
+      return FutureBuilder<Uint8List>(
+        future: widget.localImage!.readAsBytes(),
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            return _buildAvatar(MemoryImage(snapshot.data!));
+          }
+          return _buildLoading();
+        },
+      );
+    } else if (_cachedImageBytes != null) {
+      imageProvider = MemoryImage(_cachedImageBytes!);
+    } else if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty) {
+      imageProvider = NetworkImage(widget.imageUrl!);
+    }
+
+    if (_isLoading && imageProvider == null) {
+      return _buildLoading();
+    }
+
+    return _buildAvatar(imageProvider);
+  }
+
+  Widget _buildLoading() {
+    return CircleAvatar(
+      radius: 60,
+      backgroundColor: Colors.grey.shade200,
+      child: const CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildAvatar(ImageProvider? image) {
+    return Stack(
+      children: [
+        CircleAvatar(
+          radius: 60,
+          backgroundColor: Colors.grey.shade200,
+          backgroundImage: image,
+          child: image == null ? const Icon(Icons.person, size: 50) : null,
+        ),
+        if (widget.isEditing && widget.onEdit != null)
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: CircleAvatar(
+              backgroundColor: Colors.deepPurple,
+              child: IconButton(
+                icon: const Icon(Icons.camera_alt, color: Colors.white),
+                onPressed: widget.onEdit,
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }

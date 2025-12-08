@@ -152,6 +152,23 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  Future<void> refreshUser() async {
+    if (_currentUser == null) return;
+
+    _setLoading(true);
+    try {
+      final user = await _firestoreService.getUserById(_currentUser!.id);
+      if (user != null) {
+        _currentUser = user;
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Error refreshing user: $e');
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   Future<void> updateProfilePicture(XFile image) async {
     if (_currentUser == null) return;
 

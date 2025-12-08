@@ -29,10 +29,17 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
     if (widget.initialCountryCode != null) {
       _selectedCountryCode = widget.initialCountryCode!;
     }
-    // Don't call onCountryCodeChanged here to avoid overwriting parent state if it's already set
-    // or if we want to respect the initial value passed from parent.
-    // But if we want to ensure parent knows the default, we might need it.
-    // However, the issue is that parent passes a value, and we overwrite it with '+1' if we don't use initialCountryCode.
+  }
+
+  @override
+  void didUpdateWidget(PhoneNumberField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCountryCode != oldWidget.initialCountryCode &&
+        widget.initialCountryCode != null) {
+      setState(() {
+        _selectedCountryCode = widget.initialCountryCode!;
+      });
+    }
   }
 
   @override
