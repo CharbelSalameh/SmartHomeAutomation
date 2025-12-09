@@ -19,6 +19,10 @@ import '../../widgets/language_selector.dart';
 import '../../utils/helpers.dart';
 import '../../utils/validators.dart';
 
+/// A comprehensive sign-up form for new users.
+///
+/// Collects personal information, address details, and profile picture.
+/// Registers the user with Firebase Auth and stores details in Firestore.
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
 
@@ -66,6 +70,7 @@ class _SignUpFormState extends State<SignUpForm> {
     // Initialize any default values if needed
   }
 
+  /// Opens the image picker gallery to select a profile picture.
   Future<void> _pickImage() async {
     try {
       final ImagePicker picker = ImagePicker();
@@ -88,6 +93,7 @@ class _SignUpFormState extends State<SignUpForm> {
     }
   }
 
+  /// Shows a date picker dialog for Date of Birth selection.
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -124,6 +130,13 @@ class _SignUpFormState extends State<SignUpForm> {
     }
   }
 
+  /// Validates the form and submits the sign-up request.
+  ///
+  /// 1. Validates all fields.
+  /// 2. Checks term acceptance.
+  /// 3. Creates `AppUser` object.
+  /// 4. Calls `AuthProvider.signup`.
+  /// 5. Adds welcome notification on success.
   Future<void> _onSubmit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -216,6 +229,7 @@ class _SignUpFormState extends State<SignUpForm> {
     Navigator.pushReplacementNamed(context, '/login');
   }
 
+  /// Shows a simplified Terms and Conditions dialog.
   void _showTermsDialog() {
     showDialog(
       context: context,

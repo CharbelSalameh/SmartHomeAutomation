@@ -2,6 +2,13 @@
 import 'package:flutter/material.dart';
 import '../utils/validators.dart';
 
+/// A highly customizable text field widget with built-in validation support.
+///
+/// Supports:
+/// - Validation logic
+/// - Custom styling
+/// - Prefix/Suffix icons
+/// - Password visibility toggle
 class CustomTextField extends StatefulWidget {
   final TextEditingController controller;
   final String labelText;
@@ -26,6 +33,13 @@ class CustomTextField extends StatefulWidget {
   final EdgeInsetsGeometry? contentPadding;
   final bool isRequired;
 
+  /// A highly customizable text field widget with built-in validation support.
+  ///
+  /// [controller]: The controller for the text field.
+  /// [labelText]: The label text displayed above the field.
+  /// [hintText]: The hint text displayed inside the field.
+  /// [validator]: Function that returns an error string or null if valid.
+  /// [isRequired]: If true, adds a red asterisk to the label.
   const CustomTextField({
     super.key,
     required this.controller,
@@ -229,8 +243,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
   }
 }
 
-// Pre-built common text fields for quick use
+/// A collection of pre-configured text fields for common use cases.
 class CustomTextFields {
+  /// Creates an email input field with email keyboard and validation.
   static CustomTextField email({
     required TextEditingController controller,
     String label = 'Email',
@@ -249,6 +264,7 @@ class CustomTextFields {
     );
   }
 
+  /// Creates a password input field with visibility toggle and strength validation.
   static CustomTextField password({
     required TextEditingController controller,
     String label = 'Password',
@@ -267,6 +283,7 @@ class CustomTextFields {
     );
   }
 
+  /// Creates a name input field with auto-capitalization.
   static CustomTextField name({
     required TextEditingController controller,
     String label = 'Name',
@@ -285,6 +302,7 @@ class CustomTextFields {
     );
   }
 
+  /// Creates a phone number input field with numeric keyboard.
   static CustomTextField phone({
     required TextEditingController controller,
     String label = 'Phone Number',
@@ -303,6 +321,7 @@ class CustomTextFields {
     );
   }
 
+  /// Creates a multi-line text area, suitable for addresses or descriptions.
   static CustomTextField multiline({
     required TextEditingController controller,
     required String label,
@@ -323,6 +342,7 @@ class CustomTextFields {
     );
   }
 
+  /// Creates a search bar with search icon and no label.
   static CustomTextField search({
     required TextEditingController controller,
     String hint = 'Search...',

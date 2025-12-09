@@ -8,6 +8,11 @@ import '../../services/firestore_service.dart';
 import '../../models/device_model.dart';
 import '../../utils/helpers.dart';
 
+/// A form page for adding new devices to the smart home.
+///
+/// Supports predefined and custom room/device types.
+/// Validates input IP and MAC addresses.
+/// Initializes devices with default settings (e.g., HVAC defaults for ACs).
 class AddDevicePage extends StatefulWidget {
   const AddDevicePage({super.key});
 
@@ -51,6 +56,7 @@ class _AddDevicePageState extends State<AddDevicePage> {
     });
   }
 
+  /// Toggles the visibility of custom input fields based on dropdown selection.
   void _checkForCustomInputs() {
     setState(() {
       _showCustomRoomInput = _selectedRoom == 'Other';
@@ -58,6 +64,11 @@ class _AddDevicePageState extends State<AddDevicePage> {
     });
   }
 
+  /// Validates form and saves the new device to Firestore.
+  ///
+  /// 1. Validates inputs (name, room, type, IP/MAC).
+  /// 2. Initializes default settings based on device type.
+  /// 3. Calls `FirestoreService.addDevice`.
   Future<void> _addDevice() async {
     if (!_formKey.currentState!.validate()) return;
 

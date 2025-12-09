@@ -12,6 +12,12 @@ import '../profile/edit_address_page.dart';
 import '../devices/ac_control_page.dart';
 import '../../models/notification_model.dart';
 
+/// The main dashboard of the application.
+///
+/// Displays a bottom navigation bar to switch between:
+/// 1. Home Dashboard (Devices list, Weather, Address selector)
+/// 2. Notification Center
+/// 3. Menu (Profile, Settings, Security, Support, Logout)
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -29,6 +35,7 @@ class _HomePageState extends State<HomePage> {
     _loadDevices();
   }
 
+  /// Fetches the current user's devices from Firestore.
   Future<void> _loadDevices() async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final firestoreService =
@@ -49,6 +56,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Opens the "Add Device" page and reloads the list upon return.
   Future<void> _addDeviceDialog() async {
     // Navigate to the full-featured AddDevicePage
     await Navigator.pushNamed(context, '/add-device');
@@ -57,6 +65,9 @@ class _HomePageState extends State<HomePage> {
     _loadDevices();
   }
 
+  /// Toggles the active status of a device (on/off).
+  ///
+  /// Offers an optimistic UI update, reverting if the API call fails.
   Future<void> _toggleDevice(Device device) async {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
     final firestoreService =
@@ -88,6 +99,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Deletes a device after user confirmation.
   Future<void> _deleteDevice(Device device) async {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
     final firestoreService =
@@ -148,6 +160,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Launches the default email client to contact support.
   Future<void> _sendSupportEmail() async {
     final Uri emailLaunchUri = Uri(
       scheme: 'mailto',

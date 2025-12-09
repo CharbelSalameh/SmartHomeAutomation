@@ -17,6 +17,11 @@ import '../../utils/validators.dart';
 import './add_address_page.dart';
 import './edit_address_page.dart';
 
+/// The user profile management page.
+///
+/// Displays and edits user information: profile picture, personal details,
+/// contact info, and addresses.
+/// Allows account deletion.
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -49,6 +54,7 @@ class _ProfilePageState extends State<ProfilePage> {
     });
   }
 
+  /// Fetches the latest user data from providers and updates the state.
   void _loadUserData() {
     if (!mounted) return;
 
@@ -76,6 +82,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  /// Opens the image picker to select a profile picture from the gallery.
   Future<void> _pickImage() async {
     try {
       final ImagePicker picker = ImagePicker();
@@ -155,6 +162,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  /// Shows a date picker dialog to select the date of birth.
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -173,6 +181,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  /// Validates the form and updates the user profile in Firestore.
   Future<void> _updateProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -234,6 +243,9 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  /// Toggles the editing mode.
+  ///
+  /// Resets the form data to the original user data if editing is cancelled.
   void _toggleEdit() {
     setState(() {
       _isEditing = !_isEditing;
@@ -243,6 +255,7 @@ class _ProfilePageState extends State<ProfilePage> {
     });
   }
 
+  /// Navigates to the [AddAddressPage].
   Future<void> _navigateToAddAddress() async {
     await Navigator.push(
       context,
@@ -252,6 +265,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Navigates to the [EditAddressPage] with the selected [address].
   Future<void> _navigateToEditAddress(Address address) async {
     await Navigator.push(
       context,
@@ -607,6 +621,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Shows a confirmation dialog before deleting the user's account.
   Future<void> _showDeleteConfirmation() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -666,6 +681,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 }
 
+/// A widget that displays the user's profile avatar.
+///
+/// Prioritizes a locally picked image for immediate feedback,
+/// otherwise falls back to the network URL, and then to a default icon.
 class ProfileAvatar extends StatefulWidget {
   final String? imageUrl;
   final XFile? localImage;
@@ -704,6 +723,7 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
     }
   }
 
+  /// Loads the image from the network or uses the local file if available.
   Future<void> _loadImage() async {
     // If local image is present, it takes precedence (optimistic UI)
     if (widget.localImage != null) {
@@ -780,6 +800,7 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
     return _buildAvatar(imageProvider);
   }
 
+  /// Builds a loading indicator (spinner).
   Widget _buildLoading() {
     return CircleAvatar(
       radius: 60,
@@ -788,6 +809,7 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
     );
   }
 
+  /// Builds the avatar with the final [image] provider.
   Widget _buildAvatar(ImageProvider? image) {
     return Stack(
       children: [

@@ -2,6 +2,12 @@
 import 'package:flutter/material.dart';
 import '../services/shared_preferences_service.dart';
 
+/// Manages the application's locale (Language).
+///
+/// Handles:
+/// - Switching languages (English/Arabic).
+/// - Persisting language preferences.
+/// - Handling RTL/LTR text direction.
 class LocaleNotifier with ChangeNotifier {
   final SharedPreferencesService _prefsService;
 
@@ -36,6 +42,10 @@ class LocaleNotifier with ChangeNotifier {
     }
   }
 
+  /// Sets the application locale manually.
+  ///
+  /// [locale]: The new locale to apply (e.g., Locale('en')).
+  /// Also saves the preference to `shared_preferences`.
   Future<void> setLocale(Locale locale) async {
     if (!_initialized) return;
 
@@ -44,6 +54,7 @@ class LocaleNotifier with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Toggles between English ('en') and Arabic ('ar').
   Future<void> toggleLanguage() async {
     if (!_initialized) return;
 
@@ -54,6 +65,7 @@ class LocaleNotifier with ChangeNotifier {
     }
   }
 
+  /// Resets the locale to the system's default.
   Future<void> resetToSystem() async {
     if (!_initialized) return;
 
@@ -62,6 +74,7 @@ class LocaleNotifier with ChangeNotifier {
     await setLocale(systemLocale);
   }
 
+  /// Returns a human-readable name for the current language.
   String getLanguageName() {
     switch (_locale?.languageCode) {
       case 'en':
@@ -73,6 +86,7 @@ class LocaleNotifier with ChangeNotifier {
     }
   }
 
+  /// Returns the text direction (LTR or RTL) for the current locale.
   TextDirection get textDirection {
     return _locale?.languageCode == 'ar'
         ? TextDirection.rtl
@@ -84,6 +98,9 @@ class LocaleNotifier with ChangeNotifier {
   }
 
   // Helper method to get localized strings based on current locale
+  /// Helper method to retrieve a localized string from a map.
+  ///
+  /// [localizedStrings]: Map with keys as language codes ('en', 'ar').
   String getLocalizedString(Map<String, String> localizedStrings) {
     final currentLang = _locale?.languageCode ?? 'en';
     return localizedStrings[currentLang] ?? localizedStrings['en'] ?? '';

@@ -1,7 +1,11 @@
 // themes/app_themes.dart
 import 'package:flutter/material.dart';
 
+/// Defines the application's light and dark themes.
+///
+/// Provides static accessors for [ThemeData] as well as common colors and text styles.
 class AppThemes {
+  /// The light theme configuration.
   static ThemeData get lightTheme {
     return ThemeData(
       primarySwatch: Colors.deepPurple,
@@ -67,6 +71,7 @@ class AppThemes {
     );
   }
 
+  /// The dark theme configuration.
   static ThemeData get darkTheme {
     return ThemeData(
       primarySwatch: Colors.deepPurple,

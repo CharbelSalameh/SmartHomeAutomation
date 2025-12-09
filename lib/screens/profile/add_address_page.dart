@@ -10,6 +10,10 @@ import '../../providers/user_provider.dart';
 import '../../services/address_service.dart';
 import '../../utils/validators.dart';
 
+/// A page for adding new physical addresses to the user's profile.
+///
+/// Supports automatic location detection to pre-fill address fields.
+/// Validates required fields before saving to Firestore.
 class AddAddressPage extends StatefulWidget {
   const AddAddressPage({super.key});
 
@@ -32,6 +36,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
   bool _isLoading = false;
   bool _isLocationLoading = false;
 
+  /// Uses [AddressService] to fetch the current location and pre-fill the form.
   Future<void> _getCurrentLocation() async {
     setState(() => _isLocationLoading = true);
 
@@ -45,7 +50,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
         country: address.country,
         zipCode: address.zipCode,
       );
-        } catch (e) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -61,6 +66,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
     }
   }
 
+  /// Helper method to populate text controllers with address data.
   void _fillAddressFields({
     String? street,
     String? city,
@@ -86,6 +92,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
     }
   }
 
+  /// Validates the form and adds the new address to the user's profile via [UserProvider].
   Future<void> _saveAddress() async {
     if (!_formKey.currentState!.validate()) return;
 

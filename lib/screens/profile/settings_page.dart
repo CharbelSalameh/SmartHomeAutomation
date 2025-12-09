@@ -9,6 +9,14 @@ import '../../providers/locale_notifier.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
 
+/// The global application settings page.
+///
+/// Groups settings into sections:
+/// - Appearance (Theme, Language)
+/// - App Settings (Notifications, Units/Formats, Privacy)
+/// - Support (Help, Bug Report, Rating)
+/// - About (Version, Terms, Privacy Policy)
+/// - Account (Reset Settings, Logout, Delete)
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
@@ -23,6 +31,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadSettings();
   }
 
+  /// Loads the user's settings from the [SettingsProvider].
   void _loadSettings() {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final settingsProvider =
@@ -33,6 +42,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  /// Launches the default email client to contact support.
   Future<void> _sendSupportEmail() async {
     final Uri emailLaunchUri = Uri(
       scheme: 'mailto',
@@ -55,6 +65,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  /// Shows a dialog to configure push, email, and SMS notifications.
   Future<void> _showNotificationSettings(BuildContext context) async {
     final settingsProvider =
         Provider.of<SettingsProvider>(context, listen: false);
@@ -120,6 +131,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Shows a dialog to configure units (temp, distance) and formats (time, date).
   Future<void> _showUnitPreferences(BuildContext context) async {
     final settingsProvider =
         Provider.of<SettingsProvider>(context, listen: false);
@@ -256,6 +268,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  /// Shows a dialog to configure privacy settings (analytics, crash reporting, etc.).
   Future<void> _showPrivacySettings(BuildContext context) async {
     final settingsProvider =
         Provider.of<SettingsProvider>(context, listen: false);
@@ -328,6 +341,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Shows a dialog to select the app theme (System, Light, Dark).
   Future<void> _showThemeDialog(BuildContext context) async {
     final themeNotifier = Provider.of<ThemeNotifier>(context, listen: false);
     String? selectedTheme;
@@ -407,6 +421,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Shows a dialog to select the app language.
   Future<void> _showLanguageDialog(BuildContext context) async {
     final localeNotifier = Provider.of<LocaleNotifier>(context, listen: false);
     String? selectedLanguage;
@@ -461,6 +476,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Resets all settings to their default values after user confirmation.
   Future<void> _resetSettingsToDefault() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -656,6 +672,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Shows a confirmation dialog for account deletion.
   Future<void> _showDeleteAccountDialog() async {
     final confirmed = await showDialog<bool>(
       context: context,

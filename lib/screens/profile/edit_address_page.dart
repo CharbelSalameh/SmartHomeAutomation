@@ -6,6 +6,10 @@ import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../../utils/validators.dart';
 
+/// A page for editing existing addresses.
+///
+/// Pre-populates fields with current address data.
+/// Allows updating address details or deleting the address (and associated devices).
 class EditAddressPage extends StatefulWidget {
   final Address address;
 
@@ -43,6 +47,7 @@ class _EditAddressPageState extends State<EditAddressPage> {
         TextEditingController(text: widget.address.zipCode ?? '');
   }
 
+  /// Validates the form and updates the address via [UserProvider].
   Future<void> _updateAddress() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -93,6 +98,7 @@ class _EditAddressPageState extends State<EditAddressPage> {
     }
   }
 
+  /// Shows a warning dialog and deletes the address and associated devices if confirmed.
   Future<void> _confirmDelete() async {
     final confirmed = await showDialog<bool>(
       context: context,

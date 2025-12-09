@@ -2,6 +2,12 @@
 import 'package:flutter/material.dart';
 import '../services/shared_preferences_service.dart';
 
+/// Manages the application's visual theme (Light/Dark/System).
+///
+/// Handles:
+/// - Toggling between Light and Dark modes.
+/// - Persisting theme preferences.
+/// - Respecting system-wide theme settings.
 class ThemeNotifier with ChangeNotifier {
   final SharedPreferencesService _prefsService;
 
@@ -42,6 +48,10 @@ class ThemeNotifier with ChangeNotifier {
     }
   }
 
+  /// Toggles the current theme mode.
+  ///
+  /// If in system mode, switches to manual Dark Mode.
+  /// If in manual mode, toggles between Light and Dark.
   Future<void> toggleTheme() async {
     if (!_initialized) return;
 
@@ -55,6 +65,10 @@ class ThemeNotifier with ChangeNotifier {
     }
   }
 
+  /// Manually sets the theme to Light or Dark.
+  ///
+  /// Disables system theme preference.
+  /// [isDark]: `true` for Dark, `false` for Light.
   Future<void> setTheme(bool isDark) async {
     if (!_initialized) return;
 
@@ -69,6 +83,7 @@ class ThemeNotifier with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Enables or disables following the system theme.
   Future<void> setUseSystemTheme(bool useSystem) async {
     if (!_initialized) return;
 
@@ -85,10 +100,12 @@ class ThemeNotifier with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Resets theme settings to follow the system default.
   Future<void> resetToSystemTheme() async {
     await setUseSystemTheme(true);
   }
 
+  /// Returns a human-readable name for the current theme.
   String getThemeName() {
     if (_useSystemTheme) {
       return 'System Default';
@@ -105,6 +122,9 @@ class ThemeNotifier with ChangeNotifier {
   }
 
   // Method to get current theme data based on brightness
+  /// Returns the [ThemeData] corresponding to the current state.
+  ///
+  /// Handles Light, Dark, and System modes.
   ThemeData getTheme(BuildContext context) {
     final brightness = _getBrightness(context);
     return brightness == Brightness.dark

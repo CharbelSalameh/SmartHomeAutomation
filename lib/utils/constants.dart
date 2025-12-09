@@ -1,4 +1,8 @@
 // utils/constants.dart
+/// Holds application-wide constant values.
+///
+/// Includes supported languages, country codes, device icons, validation patterns,
+/// and application metadata.
 class AppConstants {
   // Supported languages
   static const List<String> supportedLanguages = ['en', 'ar'];
@@ -40,19 +44,33 @@ class AppConstants {
 
   // App info
   static const String appName = 'Smart Home Automation';
+
+  /// The official email address for user support.
   static const String supportEmail = 'csalameh131@gmail.com';
+
+  /// The current version string of the application.
   static const String appVersion = '1.0.0';
 }
 
+/// Defines standardized Firestore collection and document paths.
 class FirestorePaths {
+  /// Path to a specific user document.
   static String user(String userId) => 'users/$userId';
+
+  /// Path to a user's devices collection.
   static String userDevices(String userId) => 'users/$userId/devices';
+
+  /// Path to a specific device document.
   static String device(String userId, String deviceId) =>
       'users/$userId/devices/$deviceId';
 }
 
+/// Defines standardized Firebase Storage paths.
 class StoragePaths {
+  /// Path to a user's profile picture.
   static String profilePicture(String userId) => 'profile_pictures/$userId.jpg';
+
+  /// Path to a specific device image.
   static String deviceImage(String userId, String imageId) =>
       'device_images/$userId/$imageId';
 }

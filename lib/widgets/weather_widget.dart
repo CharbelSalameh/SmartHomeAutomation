@@ -7,6 +7,10 @@ import '../providers/auth_provider.dart';
 import '../providers/settings_provider.dart';
 
 class WeatherWidget extends StatefulWidget {
+  /// A widget that displays the current weather for the user's location.
+  ///
+  /// Automatically fetches the user's city from their address and preference for temperature unit.
+  /// Displays an icon and temperature.
   const WeatherWidget({super.key});
 
   @override

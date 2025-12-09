@@ -1,21 +1,54 @@
 import 'package:flutter/material.dart';
 
 // models/device_model.dart (enhanced)
+/// Represents a smart home device in the application.
+///
+/// This model holds all the information about a device, including its
+/// unique identifier, name, type, location, and current state.
 class Device {
+  /// Unique identifier for the device (from Firestore).
   final String id;
+
+  /// Human-readable name of the device (e.g., "Living Room Lamp").
   final String name;
+
+  /// The room where the device is located.
   final String room;
+
+  /// The type of device (e.g., "Light", "Thermostat").
   final String deviceType;
+
+  /// The ID of the user who owns this device.
   final String userId;
-  final String? addressId; // Added to link device to an address
+
+  /// Optional ID of the address associated with this device.
+  final String? addressId;
+
+  /// Whether the device is currently active/on.
   final bool isActive;
+
+  /// Current power consumption in Watts, if applicable.
   final double? powerConsumption;
+
+  /// Local IP address of the device for direct communication.
   final String? ipAddress;
+
+  /// MAC address of the device for identification.
   final String? macAddress;
+
+  /// Timestamp when the device was added.
   final DateTime createdAt;
+
+  /// Timestamp when the device details were last updated.
   final DateTime updatedAt;
+
+  /// Whether the room name is a custom user entry.
   final bool isCustomRoom;
+
+  /// Whether the device type is a custom user entry.
   final bool isCustomDeviceType;
+
+  /// Additional device-specific settings (e.g., brightness, color).
   final Map<String, dynamic>? settings;
 
   Device({
@@ -36,6 +69,7 @@ class Device {
     this.settings,
   });
 
+  /// Converts the [Device] instance to a JSON map.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -56,6 +90,7 @@ class Device {
     };
   }
 
+  /// Creates a [Device] instance from a JSON map.
   factory Device.fromMap(Map<String, dynamic> map) {
     return Device(
       id: map['id'],
@@ -76,6 +111,7 @@ class Device {
     );
   }
 
+  /// Creates a copy of this instance with updated fields.
   Device copyWith({
     String? name,
     String? room,
@@ -109,7 +145,9 @@ class Device {
   }
 }
 
+/// Helper class for predefined room types and icons.
 class RoomType {
+  /// List of standard room names available in the app.
   static const List<String> predefinedRooms = [
     'Living Room',
     'Bedroom',
@@ -124,6 +162,7 @@ class RoomType {
     'Other',
   ];
 
+  /// Mapping of room names to their corresponding emoji icons.
   static Map<String, String> get roomIcons {
     return {
       'Living Room': '🛋️',
@@ -141,7 +180,9 @@ class RoomType {
   }
 }
 
+/// Helper class for predefined device types and generic icons.
 class DeviceType {
+  /// List of standard device types available in the app.
   static const List<String> predefinedTypes = [
     'Light',
     'Thermostat',
@@ -160,6 +201,7 @@ class DeviceType {
     'Other',
   ];
 
+  /// Mapping of device types to their corresponding icons and colors.
   static Map<String, Map<String, dynamic>> get deviceIcons {
     return {
       'Light': {'icon': '💡', 'color': Colors.amber},

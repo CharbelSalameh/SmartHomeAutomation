@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../l10n/app_localizations.dart';
 
+/// A page for managing account security (password change).
+///
+/// Requires the user to re-authenticate (via current password) before setting a new password.
 class SecurityPage extends StatefulWidget {
   const SecurityPage({super.key});
 
@@ -24,6 +27,7 @@ class _SecurityPageState extends State<SecurityPage> {
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
 
+  /// Validates the form and attempts to change the user's password using [AuthProvider].
   Future<void> _changePassword() async {
     if (!_formKey.currentState!.validate()) return;
 

@@ -2,7 +2,17 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 
+/// Service responsible for fetching weather data.
+///
+/// Uses the OpenWeatherMap API to get current weather conditions for a specific city.
 class WeatherService {
+  /// Fetches current weather data for a given city.
+  ///
+  /// [cityName]: The name of the city to fetch weather for.
+  /// [isCelsius]: If true, returns metric units; otherwise, imperial.
+  ///
+  /// Returns a Map containing the parsed JSON response from OpenWeatherMap.
+  /// Throws an exception if the API key is invalid or city is not found.
   Future<Map<String, dynamic>> getWeather(
       String cityName, bool isCelsius) async {
     final unit = isCelsius ? 'metric' : 'imperial';

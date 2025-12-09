@@ -11,6 +11,10 @@ import '../../widgets/custom_text_field.dart';
 import '../../widgets/language_selector.dart';
 import '../../utils/helpers.dart';
 
+/// A screen for user login with Email/Password or Google Sign-In.
+///
+/// Handles user authentication, including "Remember Me" functionality and
+/// "Forgot Password" requests via email.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -33,11 +37,15 @@ class _LoginPageState extends State<LoginPage> {
     _loadSavedCredentials();
   }
 
+  /// Loads saved credentials (if any) to pre-fill the form.
+  ///
+  /// Currently a placeholder for future secure storage implementation.
   Future<void> _loadSavedCredentials() async {
     // In a real app, you might load saved credentials from secure storage
     // For now, we'll just initialize with empty values
   }
 
+  /// Validates inputs and attempts to log in with Email/Password.
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -71,6 +79,7 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  /// Initiates the Google Sign-In flow.
   Future<void> _loginWithGoogle() async {
     setState(() => _isLoading = true);
 
@@ -102,6 +111,7 @@ class _LoginPageState extends State<LoginPage> {
     Navigator.pushReplacementNamed(context, '/signup');
   }
 
+  /// Shows a dialog explaining how to reset the password (contact support).
   void _forgotPassword() {
     showDialog(
       context: context,

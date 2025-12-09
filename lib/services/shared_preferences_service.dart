@@ -2,6 +2,13 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
+/// Service responsible for persisting local user data using SharedPreferences.
+///
+/// Handles storage of:
+/// - Theme and Language preferences
+/// - User session data (token/profile)
+/// - Application settings
+/// - Caches for offline access
 class SharedPreferencesService {
   // Keys
   static const String _themeKey = 'is_dark_theme';
@@ -24,7 +31,10 @@ class SharedPreferencesService {
   late SharedPreferences _prefs;
   bool _initialized = false;
 
-  // Initialize the service
+  /// Initializes the SharedPreferences instance.
+  ///
+  /// This must be called before accessing any other methods.
+  /// Ideally called in `main.dart` before `runApp`.
   Future<void> init() async {
     if (!_initialized) {
       _prefs = await SharedPreferences.getInstance();
@@ -41,21 +51,33 @@ class SharedPreferencesService {
 
   // ========== THEME PREFERENCES ==========
 
+  /// Retrieves the current theme preference.
+  ///
+  /// Returns `true` for Dark Mode, `false` for Light Mode (default).
   Future<bool> getThemePreference() async {
     await _ensureInitialized();
     return _prefs.getBool(_themeKey) ?? false;
   }
 
+  /// Sets the theme preference.
+  ///
+  /// [isDark]: `true` for Dark Mode, `false` for Light Mode.
   Future<void> setThemePreference(bool isDark) async {
     await _ensureInitialized();
     await _prefs.setBool(_themeKey, isDark);
   }
 
+  /// Checks if the user prefers to use the system-wide theme setting.
+  ///
+  /// Returns `true` if enabled, `null` or `false` otherwise.
   Future<bool?> getUseSystemThemePreference() async {
     await _ensureInitialized();
     return _prefs.getBool(_systemThemeKey);
   }
 
+  /// Enables or disables using the system theme.
+  ///
+  /// [useSystem]: If `true`, the app will follow the OS theme.
   Future<void> setUseSystemThemePreference(bool useSystem) async {
     await _ensureInitialized();
     await _prefs.setBool(_systemThemeKey, useSystem);
@@ -63,11 +85,15 @@ class SharedPreferencesService {
 
   // ========== LANGUAGE PREFERENCES ==========
 
+  /// Retrieves the saved language code (e.g., 'en', 'ar').
   Future<String?> getLanguagePreference() async {
     await _ensureInitialized();
     return _prefs.getString(_languageKey);
   }
 
+  /// Sets the application language.
+  ///
+  /// [languageCode]: The ISO 639-1 language code.
   Future<void> setLanguagePreference(String languageCode) async {
     await _ensureInitialized();
     await _prefs.setString(_languageKey, languageCode);
@@ -75,11 +101,17 @@ class SharedPreferencesService {
 
   // ========== FIRST TIME USER ==========
 
+  /// Checks if this is the first time the user is opening the app.
+  ///
+  /// Returns `true` by default until set to `false`.
   Future<bool> isFirstTime() async {
     await _ensureInitialized();
     return _prefs.getBool(_firstTimeKey) ?? true;
   }
 
+  /// Updates the first-time user flag.
+  ///
+  /// Set to `false` after the onboarding flow is completed.
   Future<void> setFirstTime(bool isFirstTime) async {
     await _ensureInitialized();
     await _prefs.setBool(_firstTimeKey, isFirstTime);
@@ -87,6 +119,9 @@ class SharedPreferencesService {
 
   // ========== USER SESSION MANAGEMENT ==========
 
+  /// Saves encrypted user session data locally.
+  ///
+  /// [session]: Map containing session details.
   Future<void> saveUserSession(Map<String, dynamic> session) async {
     await _ensureInitialized();
     final encryptedSession =
@@ -94,6 +129,9 @@ class SharedPreferencesService {
     await _prefs.setString(_userSessionKey, encryptedSession);
   }
 
+  /// Retrieves and decrypts the stored user session.
+  ///
+  /// Returns the session Map if valid, or `null` if not found or decryption fails.
   Future<Map<String, dynamic>?> getUserSession() async {
     await _ensureInitialized();
     final sessionString = _prefs.getString(_userSessionKey);
@@ -109,6 +147,7 @@ class SharedPreferencesService {
     return null;
   }
 
+  /// Clears the stored user session (logout).
   Future<void> clearUserSession() async {
     await _ensureInitialized();
     await _prefs.remove(_userSessionKey);
@@ -224,6 +263,9 @@ class SharedPreferencesService {
     await _prefs.setString(_cachedDevicesKey, jsonEncode(devices));
   }
 
+  /// Retrieves cached device list.
+  ///
+  /// Returns `null` if no cache exists or parsing fails.
   Future<List<Map<String, dynamic>>?> getCachedDevices() async {
     await _ensureInitialized();
     final devicesString = _prefs.getString(_cachedDevicesKey);
@@ -375,7 +417,10 @@ class SharedPreferencesService {
 
   // ========== CLEAR DATA ==========
 
-  /// Clear all user-specific data (for logout)
+  /// Clears all user-specific data (for logout).
+  ///
+  /// Preserves certain settings like theme, language, and tour completion status
+  /// to provide a consistent experience if the user logs back in.
   Future<void> clearUserData() async {
     await _ensureInitialized();
 
@@ -410,13 +455,17 @@ class SharedPreferencesService {
     }
   }
 
-  /// Clear all data including settings (for account deletion)
+  /// Clears absolutely all data including settings.
+  ///
+  /// Use this for "Delete Account" or "Factory Reset" features.
   Future<void> clearAllData() async {
     await _ensureInitialized();
     await _prefs.clear();
   }
 
-  /// Clear cache data only
+  /// Clears temporary cache data such as cached user profile and devices.
+  ///
+  /// Does not affect persistent settings or session.
   Future<void> clearCache() async {
     await _ensureInitialized();
     await _prefs.remove(_cachedUserDataKey);
@@ -426,13 +475,13 @@ class SharedPreferencesService {
 
   // ========== UTILITY METHODS ==========
 
-  /// Get all stored keys
+  /// Returns a Set of all keys stored in SharedPreferences.
   Future<Set<String>> getAllKeys() async {
     await _ensureInitialized();
     return _prefs.getKeys();
   }
 
-  /// Get storage size estimate (approximate)
+  /// Estimates the total size of data stored in SharedPreferences in bytes.
   Future<int> getStorageSize() async {
     await _ensureInitialized();
     int totalSize = 0;
@@ -501,7 +550,9 @@ class SharedPreferencesService {
 
   // ========== BACKUP & EXPORT ==========
 
-  /// Export all settings as a JSON string for backup
+  /// Exports all stored settings as a JSON string.
+  ///
+  /// Useful for backup/restore features.
   Future<String> exportAllSettings() async {
     await _ensureInitialized();
 
@@ -515,7 +566,9 @@ class SharedPreferencesService {
     return jsonEncode(allData);
   }
 
-  /// Import settings from a JSON string
+  /// Imports settings from a JSON string.
+  ///
+  /// Merges with existing settings.
   Future<void> importSettings(String jsonData) async {
     await _ensureInitialized();
 

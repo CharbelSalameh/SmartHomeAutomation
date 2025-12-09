@@ -8,6 +8,15 @@ import '../services/firebase_auth_service.dart';
 import '../services/storage_service.dart';
 import '../services/shared_preferences_service.dart';
 
+/// Manages authentication state and logic.
+///
+/// Handles:
+/// - Login (Email/Password & Google)
+/// - Sign Up
+/// - Logout
+/// - Password Management
+/// - Account Deletion
+/// - Session Restoration
 class AuthProvider with ChangeNotifier {
   final FirebaseAuthService _authService;
   final FirestoreService _firestoreService;
@@ -29,6 +38,13 @@ class AuthProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isLoggedIn => _currentUser != null;
 
+  /// Logs in the user with email and password.
+  ///
+  /// [email]: The user's email.
+  /// [password]: The user's password.
+  /// [rememberMe]: Whether to persist the session (default is false).
+  ///
+  /// Returns `true` if login is successful.
   Future<bool> login(String email, String password,
       {bool rememberMe = false}) async {
     _setLoading(true);
@@ -51,6 +67,15 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  /// Initiates Google Sign-In flow.
+  ///
+  /// Functionality:
+  /// 1. Authenticates with Google.
+  /// 2. Checks if the user exists in Firestore.
+  /// 3. If new, creates a user record in Firestore.
+  /// 4. Logs the user in locally.
+  ///
+  /// Returns `true` if successful.
   Future<bool> signInWithGoogle() async {
     _setLoading(true);
     try {
@@ -87,6 +112,14 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  /// Registers a new user.
+  ///
+  /// [user]: The user model containing details.
+  /// [password]: The password for the account.
+  /// [profileImage]: Optional profile picture to upload.
+  ///
+  /// Returns `true` if registration is successful.
+  /// Throws an exception if username exists or registration fails.
   Future<bool> signup(AppUser user, String password,
       {XFile? profileImage}) async {
     _setLoading(true);
@@ -132,12 +165,17 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  /// Logs out the current user.
   Future<void> logout() async {
     await _authService.signOut();
     _currentUser = null;
     notifyListeners();
   }
 
+  /// Changes the user's password.
+  ///
+  /// [currentPassword]: The old password for re-authentication.
+  /// [newPassword]: The new password to set.
   Future<void> changePassword(
       String currentPassword, String newPassword) async {
     try {
@@ -147,6 +185,9 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  /// Deletes the current user's account and all associated data.
+  ///
+  /// This operation is irreversible.
   Future<void> deleteAccount() async {
     _setLoading(true);
     try {
@@ -179,6 +220,10 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  /// Restores the user session on app startup.
+  ///
+  /// Checks `shared_preferences` for "Remember Me" flag.
+  /// If set, attempts to re-fetch user data.
   Future<void> restoreSession() async {
     _setLoading(true);
     try {

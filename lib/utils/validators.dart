@@ -1,6 +1,10 @@
 // utils/validators.dart
+/// Comprehensive validation utilities for form fields and data.
+///
+/// Includes validators for emails, passwords, usernames, phone numbers,
+/// dates, addresses, and other common input types.
 class Validators {
-  // Required field validation
+  /// Validates that a string is not null or empty.
   static String? requiredField(String? value, String fieldName) {
     if (value == null || value.trim().isEmpty) {
       return '$fieldName is required';
@@ -8,7 +12,7 @@ class Validators {
     return null;
   }
 
-  // Email validation
+  /// Validates email format using Regex.
   static String? validateEmail(String? value) {
     if (value == null || value.isEmpty) {
       return 'Email is required';
@@ -35,7 +39,7 @@ class Validators {
     return null;
   }
 
-  // Password validation
+  /// Validates password strength (min length, common weak passwords).
   static String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Password is required';
@@ -70,7 +74,7 @@ class Validators {
     return null;
   }
 
-  // Confirm password validation
+  /// Checks if two password fields match.
   static String? confirmPassword(String? value, String originalPassword) {
     if (value == null || value.isEmpty) {
       return 'Please confirm your password';
@@ -83,7 +87,7 @@ class Validators {
     return null;
   }
 
-  // Username validation
+  /// Validates username (alphanumeric, underscores, reserved names).
   static String? validateUsername(String? value) {
     if (value == null || value.isEmpty) {
       return 'Username is required';
@@ -123,7 +127,7 @@ class Validators {
     return null;
   }
 
-  // Phone number validation
+  /// Validates phone number format and length.
   static String? validatePhoneNumber(String? value) {
     if (value == null || value.isEmpty) {
       return 'Phone number is required';
@@ -149,7 +153,7 @@ class Validators {
     return null;
   }
 
-  // Name validation (first name, last name)
+  /// Validates names (letters, spaces, basic punctuation).
   static String? validateName(String? value, String fieldName) {
     if (value == null || value.isEmpty) {
       return '$fieldName is required';
@@ -313,7 +317,9 @@ class Validators {
     return null;
   }
 
-  // Combined validation for form submission
+  /// Runs multiple validations on a form map.
+  ///
+  /// Returns a map of field names to error messages (if any).
   static Map<String, String> validateForm(Map<String, dynamic> formData) {
     final errors = <String, String>{};
 
@@ -358,7 +364,7 @@ class Validators {
     return errors;
   }
 
-  // Sanitize input data
+  /// Removes extra whitespace and potentially dangerous characters.
   static String sanitizeInput(String input) {
     return input
         .trim()

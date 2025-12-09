@@ -1,4 +1,8 @@
 // config/app_config.dart
+/// Global application configuration constants.
+///
+/// Includes app metadata, support links, settings defaults, feature flags,
+/// API keys, and validation limits.
 class AppConfig {
   static const String appName = 'Smart Home Automation';
   static const String appVersion = '1.0.0';
@@ -31,6 +35,7 @@ class AppConfig {
   static const int maxUsernameLength = 20;
   static const int minUsernameLength = 3;
 
+  /// Returns `true` if the app is running in debug mode.
   static bool get isDebug {
     bool isDebug = false;
     assert(() {
@@ -41,6 +46,7 @@ class AppConfig {
   }
 }
 
+/// Flags to enable or disable specific features in the application.
 class FeatureFlags {
   static bool get enableAdvancedDeviceControls => true;
   static bool get enableDeviceSharing => false;

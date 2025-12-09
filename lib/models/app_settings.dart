@@ -1,23 +1,63 @@
 // models/app_settings.dart
+/// Represents user-configurable application settings.
+///
+/// Stores preferences for notifications, units, backup, privacy, and connectivity.
 class AppSettings {
+  /// The ID of the user these settings belong to.
   final String userId;
+
+  /// Whether to receive push notifications.
   final bool pushNotifications;
+
+  /// Whether to receive email notifications.
   final bool emailNotifications;
+
+  /// Whether to receive SMS notifications.
   final bool smsNotifications;
+
+  /// Whether to automatically backup data.
   final bool autoBackup;
+
+  /// Frequency of auto-backups in days.
   final int backupFrequency; // in days
+
+  /// Whether to track data usage.
   final bool dataUsageTracking;
+
+  /// Whether to send crash reports.
   final bool crashReporting;
+
+  /// Whether to enable usage analytics.
   final bool analyticsEnabled;
+
+  /// Preferred temperature unit ('celsius' or 'fahrenheit').
   final String temperatureUnit; // 'celsius' or 'fahrenheit'
+
+  /// Preferred distance unit ('metric' or 'imperial').
   final String distanceUnit; // 'metric' or 'imperial'
+
+  /// Preferred time format ('12h' or '24h').
   final String timeFormat; // '12h' or '24h'
+
+  /// Preferred date format (e.g., 'dd/mm/yyyy').
   final String dateFormat; // 'dd/mm/yyyy', 'mm/dd/yyyy', etc.
+
+  /// Whether to enable location-based features.
   final bool locationServices;
+
+  /// Whether to automatically connect to known Bluetooth devices.
   final bool bluetoothAutoConnect;
+
+  /// Whether to automatically connect to known WiFi networks.
   final bool wifiAutoConnect;
+
+  /// Key-value pairs for any additional custom settings.
   final Map<String, dynamic> customSettings;
+
+  /// Timestamp when settings were created.
   final DateTime createdAt;
+
+  /// Timestamp when settings were last updated.
   final DateTime updatedAt;
 
   AppSettings({
@@ -42,6 +82,7 @@ class AppSettings {
     required this.updatedAt,
   });
 
+  /// Converts the [AppSettings] instance to a JSON map.
   Map<String, dynamic> toMap() {
     return {
       'userId': userId,
@@ -66,6 +107,7 @@ class AppSettings {
     };
   }
 
+  /// Creates an [AppSettings] instance from a JSON map.
   factory AppSettings.fromMap(Map<String, dynamic> map) {
     return AppSettings(
       userId: map['userId'],
@@ -90,6 +132,7 @@ class AppSettings {
     );
   }
 
+  /// Creates a copy of this instance with updated fields.
   AppSettings copyWith({
     String? userId,
     bool? pushNotifications,
@@ -132,7 +175,7 @@ class AppSettings {
     );
   }
 
-  // Default settings for new users
+  /// Returns default settings for a new user.
   static AppSettings defaultSettings(String userId) {
     return AppSettings(
       userId: userId,
@@ -141,7 +184,7 @@ class AppSettings {
     );
   }
 
-  // Convert temperature based on user preference
+  /// Converts temperature value based on the user's unit preference.
   double convertTemperature(double celsius) {
     if (temperatureUnit == 'fahrenheit') {
       return (celsius * 9 / 5) + 32;
@@ -149,12 +192,12 @@ class AppSettings {
     return celsius;
   }
 
-  // Get temperature unit symbol
+  /// Returns the symbol for the current temperature unit (°C or °F).
   String get temperatureSymbol {
     return temperatureUnit == 'celsius' ? '°C' : '°F';
   }
 
-  // Convert distance based on user preference
+  /// Converts distance value based on the user's unit preference.
   double convertDistance(double kilometers) {
     if (distanceUnit == 'imperial') {
       return kilometers * 0.621371; // Convert to miles
@@ -162,12 +205,12 @@ class AppSettings {
     return kilometers;
   }
 
-  // Get distance unit symbol
+  /// Returns the symbol for the current distance unit (km or mi).
   String get distanceSymbol {
     return distanceUnit == 'metric' ? 'km' : 'mi';
   }
 
-  // Format time based on user preference
+  /// Formats a time according to the user's preference (12h or 24h).
   String formatTime(DateTime time) {
     if (timeFormat == '12h') {
       final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
@@ -177,7 +220,7 @@ class AppSettings {
     return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
 
-  // Format date based on user preference
+  /// Formats a date according to the user's preference.
   String formatDate(DateTime date) {
     switch (dateFormat) {
       case 'mm/dd/yyyy':

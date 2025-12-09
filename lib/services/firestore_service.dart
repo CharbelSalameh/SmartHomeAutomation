@@ -9,6 +9,9 @@ import '../models/device_model.dart';
 import '../models/app_settings.dart';
 import '../models/notification_model.dart';
 
+/// Service responsible for all interactions with Cloud Firestore.
+///
+/// Handles CRUD operations for Users, Devices, Notifications, and Settings.
 class FirestoreService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -30,7 +33,10 @@ class FirestoreService {
 
   // ========== USER METHODS ==========
 
-  /// Create a new user in Firestore
+  /// Creates a new user in Firestore.
+  ///
+  /// [user]: The [AppUser] object to create.
+  /// Throws an exception if the email already exists or if the operation fails.
   Future<void> createUser(AppUser user) async {
     try {
       // Check if email already exists
@@ -48,6 +54,10 @@ class FirestoreService {
 
 // Add these methods to your existing FirestoreService class
 
+  /// Retrieves user settings from Firestore.
+  ///
+  /// [userId]: The user's ID.
+  /// Returns [AppSettings] if found, otherwise `null`.
   Future<AppSettings?> getSettings(String userId) async {
     try {
       final doc =
@@ -62,6 +72,9 @@ class FirestoreService {
     }
   }
 
+  /// Saves user settings to Firestore.
+  ///
+  /// [settings]: The [AppSettings] object to save.
   Future<void> saveSettings(AppSettings settings) async {
     try {
       await _firestore
@@ -74,7 +87,10 @@ class FirestoreService {
     }
   }
 
-  /// Get user by ID
+  /// Fetches a user by their ID.
+  ///
+  /// [userId]: The ID of the user to fetch.
+  /// Returns [AppUser] if found, otherwise `null`.
   Future<AppUser?> getUserById(String userId) async {
     try {
       final doc = await usersCollection.doc(userId).get();
@@ -87,7 +103,10 @@ class FirestoreService {
     }
   }
 
-  /// Get user by email
+  /// Fetches a user by their email address.
+  ///
+  /// [email]: The email address to search for.
+  /// Returns [AppUser] if found, otherwise `null`.
   Future<AppUser?> getUserByEmail(String email) async {
     try {
       // Since email is now the document ID, fetch directly
@@ -102,7 +121,10 @@ class FirestoreService {
     }
   }
 
-  /// Get user by username
+  /// Fetches a user by their username.
+  ///
+  /// [username]: The username to search for.
+  /// Returns [AppUser] if found, otherwise `null`.
   Future<AppUser?> getUserByUsername(String username) async {
     try {
       final query = await usersCollection
@@ -119,7 +141,9 @@ class FirestoreService {
     }
   }
 
-  /// Update user profile
+  /// Updates an existing user's profile.
+  ///
+  /// [user]: The [AppUser] object with updated fields.
   Future<void> updateUser(AppUser user) async {
     try {
       await usersCollection.doc(user.email.toLowerCase()).update(user.toMap());
@@ -128,7 +152,10 @@ class FirestoreService {
     }
   }
 
-  /// Delete user account and all associated data
+  /// Deletes a user account and all associated data permanently.
+  ///
+  /// This includes the user document, devices, notifications, and settings.
+  /// [userEmail]: The email of the user to delete.
   Future<void> deleteUser(String userEmail) async {
     try {
       final normalizedEmail = userEmail.toLowerCase();
@@ -161,7 +188,9 @@ class FirestoreService {
     }
   }
 
-  /// Check if email exists
+  /// Checks if an email address is already registered.
+  ///
+  /// Returns `true` if the email exists, `false` otherwise.
   Future<bool> checkEmailExists(String email) async {
     try {
       final user = await getUserByEmail(email);
@@ -171,7 +200,9 @@ class FirestoreService {
     }
   }
 
-  /// Check if username exists
+  /// Checks if a username is already taken.
+  ///
+  /// Returns `true` if the username exists, `false` otherwise.
   Future<bool> checkUsernameExists(String username) async {
     try {
       final user = await getUserByUsername(username);
@@ -183,7 +214,11 @@ class FirestoreService {
 
   // ========== DEVICE METHODS ==========
 
-  /// Add a new device for a user
+  /// Adds a new device for a user.
+  ///
+  /// [userId]: The ID of the user.
+  /// [device]: The [Device] object to add.
+  /// Throws an exception if a device with the same name already exists for the user.
   Future<void> addDevice(String userId, Device device) async {
     try {
       // Check if device with same name already exists for this user
@@ -211,7 +246,10 @@ class FirestoreService {
     }
   }
 
-  /// Get all devices for a user
+  /// Retrieves all devices associated with a user.
+  ///
+  /// [userId]: The ID of the user.
+  /// Returns a list of [Device] objects.
   Future<List<Device>> getUserDevices(String userId) async {
     try {
       final querySnapshot = await getUserDevicesCollection(userId)
@@ -226,7 +264,10 @@ class FirestoreService {
     }
   }
 
-  /// Get real-time stream of user devices
+  /// Returns a real-time stream of the user's devices.
+  ///
+  /// [userId]: The ID of the user.
+  /// Returns a Stream emitting lists of [Device] objects.
   Stream<List<Device>> getUserDevicesStream(String userId) {
     return getUserDevicesCollection(userId)
         .orderBy('createdAt', descending: true)
@@ -236,7 +277,10 @@ class FirestoreService {
             .toList());
   }
 
-  /// Get real-time stream of a single device
+  /// Returns a real-time stream of a single device.
+  ///
+  /// [userId]: The user's ID.
+  /// [deviceId]: The device's ID.
   Stream<Device> getDeviceStream(String userId, String deviceId) {
     return getUserDevicesCollection(userId)
         .doc(deviceId)
@@ -244,7 +288,10 @@ class FirestoreService {
         .map((doc) => Device.fromMap(doc.data() as Map<String, dynamic>));
   }
 
-  /// Update a device
+  /// Updates an existing device's information.
+  ///
+  /// [userId]: The user's ID.
+  /// [device]: The updated [Device] object.
   Future<void> updateDevice(String userId, Device device) async {
     try {
       await getUserDevicesCollection(userId)
@@ -255,7 +302,10 @@ class FirestoreService {
     }
   }
 
-  /// Delete a device
+  /// Deletes a specific device.
+  ///
+  /// [userId]: The user's ID.
+  /// [deviceId]: The ID of the device to delete.
   Future<void> deleteDevice(String userId, String deviceId) async {
     try {
       await getUserDevicesCollection(userId).doc(deviceId).delete();
@@ -264,7 +314,10 @@ class FirestoreService {
     }
   }
 
-  /// Delete all devices linked to a specific address
+  /// Deletes all devices associated with a specific address ID.
+  ///
+  /// [userId]: The user's ID.
+  /// [addressId]: The ID of the address.
   Future<void> deleteDevicesByAddressId(String userId, String addressId) async {
     try {
       final querySnapshot = await getUserDevicesCollection(userId)
@@ -282,7 +335,10 @@ class FirestoreService {
     }
   }
 
-  /// Get devices by room
+  /// Fetches devices located in a specific room.
+  ///
+  /// [userId]: The user's ID.
+  /// [room]: The room name to filter by.
   Future<List<Device>> getDevicesByRoom(String userId, String room) async {
     try {
       final querySnapshot = await getUserDevicesCollection(userId)
@@ -298,7 +354,10 @@ class FirestoreService {
     }
   }
 
-  /// Get devices by type
+  /// Fetches devices of a specific type.
+  ///
+  /// [userId]: The user's ID.
+  /// [deviceType]: The type of device to filter by (e.g., 'AC', 'Light').
   Future<List<Device>> getDevicesByType(
       String userId, String deviceType) async {
     try {
@@ -315,7 +374,11 @@ class FirestoreService {
     }
   }
 
-  /// Toggle device status
+  /// Toggles the active status of a device (On/Off).
+  ///
+  /// [userId]: The user's ID.
+  /// [deviceId]: The device's ID.
+  /// [isActive]: The new status (true for On, false for Off).
   Future<void> toggleDeviceStatus(
       String userId, String deviceId, bool isActive) async {
     try {
@@ -330,7 +393,9 @@ class FirestoreService {
 
   // ========== SETTINGS METHODS ==========
 
-  /// Save user settings
+  /// Saves or updates the full settings object for a user.
+  ///
+  /// [settings]: The [AppSettings] to save.
   Future<void> saveUserSettings(AppSettings settings) async {
     try {
       await settingsCollection.doc(settings.userId).set(settings.toMap());
@@ -339,7 +404,10 @@ class FirestoreService {
     }
   }
 
-  /// Get user settings
+  /// Retrieves user settings from Firestore.
+  ///
+  /// [userId]: The user's ID.
+  /// Returns [AppSettings] if found, otherwise `null`.
   Future<AppSettings?> getUserSettings(String userId) async {
     try {
       final doc = await settingsCollection.doc(userId).get();
@@ -352,7 +420,10 @@ class FirestoreService {
     }
   }
 
-  /// Get real-time stream of user settings
+  /// Returns a real-time stream of the user's settings.
+  ///
+  /// [userId]: The user's ID.
+  /// Returns a Stream emitting [AppSettings]? which can be null if not set.
   Stream<AppSettings?> getUserSettingsStream(String userId) {
     return settingsCollection.doc(userId).snapshots().map((snapshot) {
       if (snapshot.exists) {
@@ -362,7 +433,10 @@ class FirestoreService {
     });
   }
 
-  /// Update specific settings fields
+  /// Updates specific fields in the user's settings document.
+  ///
+  /// [userId]: The user's ID.
+  /// [updates]: A map of field names and values to update.
   Future<void> updateUserSettings(
       String userId, Map<String, dynamic> updates) async {
     try {
@@ -377,7 +451,11 @@ class FirestoreService {
 
   // ========== ANALYTICS & STATS ==========
 
-  /// Get user device statistics
+  /// Calculates statistics aggregated from the user's devices.
+  ///
+  /// Includes count of total devices, active devices, devices by room, etc.
+  /// [userId]: The user's ID.
+  /// Returns a Map containing various statistics.
   Future<Map<String, dynamic>> getUserDeviceStats(String userId) async {
     try {
       final devices = await getUserDevices(userId);
@@ -422,7 +500,11 @@ class FirestoreService {
     }
   }
 
-  /// Get user activity timeline
+  /// Retrieves a timeline of user activities.
+  ///
+  /// Currently mocks a timeline based on device creation dates.
+  /// [userId]: The user's ID.
+  /// Returns a list of activity maps.
   Future<List<Map<String, dynamic>>> getUserActivityTimeline(
       String userId) async {
     try {
@@ -447,7 +529,10 @@ class FirestoreService {
 
   // ========== BATCH OPERATIONS ==========
 
-  /// Import multiple devices at once
+  /// Imports a list of devices using a batch write.
+  ///
+  /// [userId]: The user's ID.
+  /// [devices]: The list of [Device] objects to import.
   Future<void> importDevices(String userId, List<Device> devices) async {
     try {
       final batch = _firestore.batch();
@@ -463,7 +548,10 @@ class FirestoreService {
     }
   }
 
-  /// Delete multiple devices at once
+  /// Deletes multiple devices in a single batch operation.
+  ///
+  /// [userId]: The user's ID.
+  /// [deviceIds]: A list of device IDs to delete.
   Future<void> deleteMultipleDevices(
       String userId, List<String> deviceIds) async {
     try {
@@ -482,7 +570,11 @@ class FirestoreService {
 
   // ========== SEARCH & FILTER ==========
 
-  /// Search devices by name, room, or type
+  /// Searches for devices matching a query string.
+  ///
+  /// Checks against name, room, and device type.
+  /// [userId]: The user's ID.
+  /// [query]: The search string.
   Future<List<Device>> searchDevices(String userId, String query) async {
     try {
       final devices = await getUserDevices(userId);
@@ -497,7 +589,13 @@ class FirestoreService {
     }
   }
 
-  /// Get devices with advanced filtering
+  /// Fetches devices based on multiple advanced filters.
+  ///
+  /// [userId]: The user's ID (required).
+  /// [room]: Filter by room name.
+  /// [deviceType]: Filter by device type.
+  /// [isActive]: Filter by active status.
+  /// [limit]: Limit the number of results.
   Future<List<Device>> getFilteredDevices({
     required String userId,
     String? room,
@@ -540,7 +638,10 @@ class FirestoreService {
 
   // ========== BACKUP & RESTORE ==========
 
-  /// Export user data for backup
+  /// Exports all user data (profile, devices, settings, stats) to specific map structure.
+  ///
+  /// Useful for backups or data portability.
+  /// [userId]: The user's ID.
   Future<Map<String, dynamic>> exportUserData(String userId) async {
     try {
       final user = await getUserById(userId);
@@ -561,7 +662,10 @@ class FirestoreService {
     }
   }
 
-  /// Import user data from backup
+  /// Restores user data from a backup map.
+  ///
+  /// [userId]: The user's ID.
+  /// [backupData]: The map containing devices, settings, etc.
   Future<void> importUserData(
       String userId, Map<String, dynamic> backupData) async {
     try {
@@ -587,6 +691,9 @@ class FirestoreService {
 
   // ========== NOTIFICATIONS ==========
 
+  /// Returns a real-time stream of user notifications, ordered by timestamp.
+  ///
+  /// [userId]: The user's ID.
   Stream<List<AppNotification>> getUserNotificationsStream(String userId) {
     return usersCollection
         .doc(userId)
@@ -594,11 +701,14 @@ class FirestoreService {
         .orderBy('timestamp', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => AppNotification.fromMap(
-                doc.id, doc.data() as Map<String, dynamic>))
+            .map((doc) => AppNotification.fromMap(doc.id, doc.data()))
             .toList());
   }
 
+  /// Marks a specific notification as read.
+  ///
+  /// [userId]: The user's ID.
+  /// [notificationId]: The ID of the notification.
   Future<void> markNotificationAsRead(
       String userId, String notificationId) async {
     await usersCollection
@@ -608,6 +718,11 @@ class FirestoreService {
         .update({'isRead': true});
   }
 
+  /// Adds a new notification for the user.
+  ///
+  /// [userId]: The user's ID.
+  /// [title]: The notification title.
+  /// [message]: The notification body.
   Future<void> addNotification(
       String userId, String title, String message) async {
     await usersCollection.doc(userId).collection('notifications').add({

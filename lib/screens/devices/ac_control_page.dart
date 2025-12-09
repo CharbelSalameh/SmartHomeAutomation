@@ -6,6 +6,10 @@ import '../../providers/user_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../services/weather_service.dart';
 
+/// A dedicated control page for AC devices.
+///
+/// Allows detailed control of AC settings like temperature, mode (cooling, heating, auto, fan),
+/// and fan speed. Integrates with weather data for auto mode.
 class ACControlPage extends StatefulWidget {
   final Device device;
 
@@ -70,7 +74,7 @@ class _ACControlPageState extends State<ACControlPage> {
               Switch(
                 value: isOn,
                 onChanged: (val) => updateDeviceSettings({}, isActive: val),
-                activeColor: Colors.white,
+                activeThumbColor: Colors.white,
                 activeTrackColor: Colors.greenAccent,
               ),
               const SizedBox(width: 16),

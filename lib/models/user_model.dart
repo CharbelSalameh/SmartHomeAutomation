@@ -1,12 +1,28 @@
 // models/user_model.dart
+/// Represents a physical address associated with a user profile.
 class Address {
+  /// Unique identifier for the address.
   final String id;
+
+  /// User-defined nickname (e.g., "Home", "Work").
   final String nickname;
+
+  /// Street name and number.
   final String? street;
+
+  /// Apartment or unit number.
   final String? apartment;
+
+  /// City name.
   final String city;
+
+  /// State or province name.
   final String state;
+
+  /// Country name.
   final String country;
+
+  /// Zip or postal code.
   final String? zipCode;
 
   Address({
@@ -20,7 +36,7 @@ class Address {
     this.zipCode,
   });
 
-  // Generate full address from components
+  /// Returns the full address string combining all components.
   String get fullAddress {
     final parts = <String>[];
     if (apartment != null && apartment!.isNotEmpty) {
@@ -38,6 +54,7 @@ class Address {
     return parts.join(', ');
   }
 
+  /// Converts the [Address] instance to a JSON map.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -53,6 +70,7 @@ class Address {
     };
   }
 
+  /// Creates an [Address] instance from a JSON map.
   factory Address.fromMap(Map<String, dynamic> map) {
     // Backward compatibility: if new fields don't exist, parse fullAddress
     if (map['city'] == null || map['state'] == null || map['country'] == null) {
@@ -79,6 +97,7 @@ class Address {
     );
   }
 
+  /// Creates a copy of this instance with updated fields.
   Address copyWith({
     String? nickname,
     String? street,
@@ -101,21 +120,51 @@ class Address {
   }
 }
 
+/// Represents a registered user in the application.
 class AppUser {
+  /// Unique user identifier (matches Firebase Auth UID).
   final String id;
+
+  /// User's email address.
   final String email;
+
+  /// User's unique username.
   String username;
+
+  /// User's first name.
   final String firstname;
+
+  /// User's last name.
   final String lastname;
+
+  /// Contact phone number.
   String? phoneNumber;
+
+  /// International calling code.
   final String? countryCode;
+
+  /// List of addresses saved by the user.
   final List<Address> addresses; // Changed from single address string
+
+  /// ID of the currently selected/active address.
   String? currentAddressId; // ID of the currently selected address
+
+  /// URL to the user's profile picture in storage.
   String? profilePictureUrl;
+
+  /// User's date of birth.
   final DateTime? dateOfBirth;
+
+  /// User's gender.
   final String? gender;
+
+  /// Deprecated: Password hash should not be stored in client model.
   String? passwordHash; // Mutable to allow setting after creation
+
+  /// Account creation timestamp.
   final DateTime createdAt;
+
+  /// Last profile update timestamp.
   DateTime updatedAt;
 
   AppUser({
@@ -136,6 +185,7 @@ class AppUser {
     required this.updatedAt,
   });
 
+  /// Converts the [AppUser] instance to a JSON map.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -156,6 +206,7 @@ class AppUser {
     };
   }
 
+  /// Creates an [AppUser] instance from a JSON map.
   factory AppUser.fromMap(Map<String, dynamic> map) {
     return AppUser(
       id: map['id'],
@@ -191,6 +242,7 @@ class AppUser {
     );
   }
 
+  /// Creates a copy of this instance with updated fields.
   AppUser copyWith({
     String? username,
     String? firstname,

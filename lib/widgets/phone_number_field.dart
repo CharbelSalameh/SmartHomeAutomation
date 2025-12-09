@@ -2,12 +2,20 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
 
+/// A specialized input field for phone numbers with country code dropdown.
+///
+/// Combines a dropdown for country codes (e.g., +1, +44) with a validated
+/// numeric text field.
 class PhoneNumberField extends StatefulWidget {
   final TextEditingController controller;
   final ValueChanged<String> onCountryCodeChanged;
   final String? initialCountryCode;
   final bool readOnly;
 
+  /// A specialized input field for phone numbers with country code dropdown.
+  ///
+  /// [controller]: Controller for the number part.
+  /// [onCountryCodeChanged]: Callback when country code changes.
   const PhoneNumberField({
     super.key,
     required this.controller,

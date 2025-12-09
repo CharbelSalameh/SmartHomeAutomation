@@ -9,7 +9,7 @@ import 'package:smarthomeautomation/utils/logger.dart';
 import 'screens/auth/login_page.dart';
 import 'screens/auth/signup_page.dart';
 import 'screens/home/home_page.dart';
-import 'screens/home/devices_page.dart';
+
 import 'screens/home/add_device_page.dart';
 import 'screens/profile/profile_page.dart';
 import 'screens/profile/settings_page.dart';
@@ -27,6 +27,11 @@ import 'services/connectivity_service.dart';
 import 'firebase_options.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+/// The entry point of the application.
+///
+/// Initializes Firebase, SharedPreferences, and Connectivity services.
+/// Sets up the app structure with [MyApp], or [ErrorApp] on failure.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -59,6 +64,7 @@ Future<void> main() async {
   }
 }
 
+/// A fallback application widget displayed when initialization fails.
 class ErrorApp extends StatelessWidget {
   const ErrorApp({super.key});
 
@@ -95,6 +101,10 @@ class ErrorApp extends StatelessWidget {
   }
 }
 
+/// The root widget of the application.
+///
+/// Configures [MultiProvider] to inject all services and providers into the widget tree.
+/// Sets up routing, localization, and themes.
 class MyApp extends StatelessWidget {
   final SharedPreferencesService sharedPreferences;
 
@@ -183,7 +193,6 @@ class MyApp extends StatelessWidget {
               '/login': (context) => const LoginPage(),
               '/signup': (context) => const SignUpForm(),
               '/home': (context) => const HomePage(),
-              '/devices': (context) => const DevicesPage(),
               '/add-device': (context) => const AddDevicePage(),
               '/profile': (context) => const ProfilePage(),
               '/settings': (context) => const SettingsPage(),
@@ -206,6 +215,9 @@ class MyApp extends StatelessWidget {
   }
 }
 
+/// A widget that decides whether to show the [HomePage] or [LoginPage].
+///
+/// It restores the user session on startup and navigates accordingly.
 class AuthWrapper extends StatefulWidget {
   const AuthWrapper({super.key});
 
@@ -222,6 +234,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
     });
   }
 
+  /// Checks for an existing user session and navigates to Home or Login.
   Future<void> _checkSession() async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 

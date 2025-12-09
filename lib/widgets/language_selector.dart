@@ -4,12 +4,21 @@ import 'package:provider/provider.dart';
 import '../providers/locale_notifier.dart';
 import '../l10n/app_localizations.dart';
 
+/// A widget for selecting the application language.
+///
+/// Displays a list of languages with flags and native names.
+/// Can show a label and supports a dense mode.
 class LanguageSelector extends StatefulWidget {
   final bool showLabel;
   final bool dense;
   final EdgeInsetsGeometry? padding;
   final ValueChanged<String>? onLanguageChanged;
 
+  /// A widget for selecting the application language.
+  ///
+  /// Displays a list of languages with flags and native names.
+  /// [showLabel]: Whether to show the "Language" label above the selector.
+  /// [dense]: If true, uses smaller padding.
   const LanguageSelector({
     super.key,
     this.showLabel = true,
@@ -224,7 +233,7 @@ class _LanguageSelectorState extends State<LanguageSelector> {
   }
 }
 
-// Compact language selector for app bars or tight spaces
+/// A compact language selector (icon only) suitable for AppBars.
 class CompactLanguageSelector extends StatelessWidget {
   final double iconSize;
   final Color? iconColor;
@@ -297,7 +306,7 @@ class CompactLanguageSelector extends StatelessWidget {
   }
 }
 
-// Language selector with flags only
+/// A Row of clickable flags for quick language switching.
 class FlagLanguageSelector extends StatelessWidget {
   final double flagSize;
   final ValueChanged<String>? onLanguageChanged;

@@ -7,6 +7,12 @@ import '../models/user_model.dart';
 import '../services/firestore_service.dart';
 import '../services/storage_service.dart';
 
+/// Manages user profile state and data.
+///
+/// Handles:
+/// - Profile updates
+/// - Address management
+/// - Real-time synchronization with Firestore
 class UserProvider with ChangeNotifier {
   final FirestoreService _firestoreService;
   final StorageService _storageService;
@@ -20,11 +26,15 @@ class UserProvider with ChangeNotifier {
   AppUser? get currentUser => _currentUser;
   bool get isLoading => _isLoading;
 
+  /// Updates the local user state manually.
   void updateUser(AppUser? user) {
     _currentUser = user;
     notifyListeners();
   }
 
+  /// Adds a new address to the user's profile.
+  ///
+  /// Updates Firestore and local state.
   Future<void> addAddress(Address newAddress) async {
     if (_currentUser == null) return;
 
@@ -48,6 +58,7 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  /// Removes an address from the user's profile.
   Future<void> removeAddress(String addressId) async {
     if (_currentUser == null) return;
 
@@ -71,6 +82,7 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  /// Updates an existing address.
   Future<void> updateAddress(Address updatedAddress) async {
     if (_currentUser == null) return;
 
@@ -99,6 +111,9 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  /// Removes an address and all devices linked to it.
+  ///
+  /// Use this for complex deletions to ensure data consistency.
   Future<void> removeAddressWithDevices(String addressId) async {
     if (_currentUser == null) return;
 
@@ -119,6 +134,7 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  /// Sets the user's current active address (location).
   Future<void> setCurrentAddress(String addressId) async {
     if (_currentUser == null) return;
 
@@ -139,6 +155,7 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  /// Updates the user's profile information.
   Future<void> updateProfile(AppUser updatedUser) async {
     _setLoading(true);
     try {
@@ -152,6 +169,7 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  /// Reloads the user data from Firestore.
   Future<void> refreshUser() async {
     if (_currentUser == null) return;
 
@@ -169,6 +187,7 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  /// Uploads a new profile picture and updates the user profile.
   Future<void> updateProfilePicture(XFile image) async {
     if (_currentUser == null) return;
 

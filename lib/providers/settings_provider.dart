@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import '../models/app_settings.dart';
 import '../services/firestore_service.dart';
 
+/// Manages user application settings.
+///
+/// Handles:
+/// - Loading/Saving settings to Firestore.
+/// - Updating notification, unit, and privacy preferences.
 class SettingsProvider with ChangeNotifier {
   SettingsProvider(this._firestoreService);
 
@@ -13,6 +18,10 @@ class SettingsProvider with ChangeNotifier {
   AppSettings? get settings => _settings;
   bool get isLoading => _isLoading;
 
+  /// Loads settings for a specific user from Firestore.
+  ///
+  /// [userId]: The ID of the user.
+  /// If no settings exist, default settings are created and saved.
   Future<void> loadSettings(String userId) async {
     _setLoading(true);
     try {
@@ -36,6 +45,7 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
+  /// Updates notification preferences.
   Future<void> updateNotificationSettings({
     bool? pushNotifications,
     bool? emailNotifications,
@@ -60,6 +70,7 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
+  /// Updates unit and format preferences (temperature, distance, date/time).
   Future<void> updateUnitPreferences({
     String? temperatureUnit,
     String? distanceUnit,
@@ -86,6 +97,7 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
+  /// Updates privacy-related settings.
   Future<void> updatePrivacySettings({
     bool? dataUsageTracking,
     bool? crashReporting,
@@ -112,6 +124,7 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
+  /// Updates backup configuration.
   Future<void> updateBackupSettings({
     bool? autoBackup,
     int? backupFrequency,
@@ -134,6 +147,7 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
+  /// Updates connectivity preferences.
   Future<void> updateConnectionSettings({
     bool? bluetoothAutoConnect,
     bool? wifiAutoConnect,
@@ -156,6 +170,7 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
+  /// Resets all settings to their default values.
   Future<void> resetToDefaults(String userId) async {
     _setLoading(true);
     try {
