@@ -44,5 +44,21 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Security
+# Security - API Keys & Service Account Credentials
 **/serviceAccountKey.json
+**/google-services.json
+**/GoogleService-Info.plist
+lib/firebase_options.dart
+
+# Environment files
+.env
+.env.*
+*.env
+
+# Backend build artifacts
+backend/bin/
+backend/obj/
+backend/build_log.txt
+backend/build_error.txt
+backend/build_output.txt
+backend/*.http

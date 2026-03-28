@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "2ao0m8DvMhQ=",
+  "dgSpecHash": "gyd/RXltGEw=",
   "success": true,
-  "projectFilePath": "C:\\Users\\csala\\Desktop\\CSC388-FinalProject\\smarthomeautomation\\backend\\backend.csproj",
+  "projectFilePath": "C:\\Users\\csala\\Desktop\\Ndu-ComputerScience\\Fall 2025\\CSC 388\\CSC388-FinalProject\\smarthomeautomation\\backend\\backend.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\csala\\.nuget\\packages\\google.api.commonprotos\\2.17.0\\google.api.commonprotos.2.17.0.nupkg.sha512",
     "C:\\Users\\csala\\.nuget\\packages\\google.api.gax\\4.12.1\\google.api.gax.4.12.1.nupkg.sha512",

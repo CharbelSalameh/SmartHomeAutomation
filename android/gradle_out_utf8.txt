@@ -1,0 +1,81 @@
+﻿
+Welcome to Gradle 8.10.2!
+
+Here are the highlights of this release:
+ - Support for Java 23
+ - Faster configuration cache
+ - Better configuration cache reports
+
+For more details see https://docs.gradle.org/8.10.2/release-notes.html
+
+> Task :gradle:checkKotlinGradlePluginConfigurationErrors
+> Task :gradle:compileKotlin UP-TO-DATE
+> Task :gradle:compileJava NO-SOURCE
+> Task :gradle:compileGroovy NO-SOURCE
+> Task :gradle:pluginDescriptors UP-TO-DATE
+> Task :gradle:processResources UP-TO-DATE
+> Task :gradle:classes UP-TO-DATE
+> Task :gradle:jar UP-TO-DATE
+.\gradlew : 
+At line:1 char:13
++ cd android; .\gradlew 
+app:assembleDebug 
+--console=plain > 
+gradle_out. ...
++             ~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (:St  
+  ring) [], RemoteExcept   
+ ion
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+FAILURE: Build failed with 
+an exception.
+
+* Where:
+Build file 'C:\Users\csala\
+Desktop\Ndu-ComputerScience
+\Fall 2025\CSC 388\CSC388-F
+inalProject\smarthomeautoma
+tion\android\app\build.grad
+le.kts' line: 1
+
+* What went wrong:
+An exception occurred 
+applying plugin request 
+[id: 
+'com.android.application']
+> Failed to apply plugin 'c
+om.android.internal.version
+-check'.
+   > Minimum supported 
+Gradle version is 8.11.1. 
+Current version is 8.10.2. 
+If using the gradle 
+wrapper, try editing the 
+distributionUrl in C:\Users
+\csala\Desktop\Ndu-Computer
+Science\Fall 2025\CSC 388\C
+SC388-FinalProject\smarthom
+eautomation\android\gradle\
+wrapper\gradle-wrapper.prop
+erties to 
+gradle-8.11.1-all.zip
+
+* Try:
+> Run with --stacktrace 
+option to get the stack 
+trace.
+> Run with --info or 
+--debug option to get more 
+log output.
+> Run with --scan to get 
+full insights.
+> Get more help at 
+https://help.gradle.org.
+
+BUILD FAILED in 2s
+5 actionable tasks: 1 executed, 4 up-to-date
